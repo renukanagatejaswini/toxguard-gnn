@@ -1,0 +1,79 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=black!3},
+  big/.style={box, minimum width=22mm},
+  tall/.style={box, minimum width=20mm, minimum height=13mm},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize\itshape, align=center}
+]
+
+% ---------- stage 1: input ----------
+\node[tall] (mol) at (0,0) {Molecular\\graph $G$\\\scriptsize $X{:}\,n{\times}84$\\\scriptsize $E{:}\,2m{\times}14$};
+
+% ---------- stage 2: encoder ----------
+\node[big] (l1) at (2.7,0.95) {EGINE layer 1};
+\node[big] (l2) at (2.7,0.0)  {EGINE layer $\ell$};
+\node[big] (l3) at (2.7,-0.95){EGINE layer $L$};
+\node[lbl] (encl) at (2.7,1.85) {Edge-featured GIN encoder\\(residual, batch norm)};
+
+\node[tall] (jk) at (5.4,0) {Jumping\\knowledge\\$H \in \mathbb{R}^{n \times L d_h}$};
+
+% ---------- stage 3: TAR ----------
+\node[tall, minimum height=20mm] (tar) at (8.2,0)
+  {Toxicophore\\Attention\\Readout\\\scriptsize $K$ prototype queries};
+\node[lbl] at (8.2,1.85) {Contribution 1:\\structured, attributable pooling};
+
+\node[box, minimum width=15mm] (proto) at (10.9,0.75) {$P \in \mathbb{R}^{K \times d}$};
+\node[box, minimum width=15mm, fill=black!6] (attn) at (10.9,-0.85)
+  {$\bar{\alpha} \in \mathbb{R}^{n \times K}$\\\scriptsize atom attribution};
+
+% ---------- stage 4: CTGF ----------
+\node[tall, minimum height=16mm] (ctgf) at (13.5,0.75)
+  {Cross-Task\\Gated Fusion\\\scriptsize gate $g_t$, weights $\beta_{t,k}$};
+\node[lbl] at (13.5,2.2) {Contribution 2:\\selective task sharing};
+
+% ---------- stage 5: evidential heads ----------
+\node[tall, minimum height=16mm] (ev) at (16.2,0.75)
+  {Evidential\\heads\\\scriptsize $\alpha_t = e_t + 1$};
+\node[lbl] at (16.2,2.2) {Contribution 3:\\single-pass uncertainty};
+
+\node[box, minimum width=17mm] (out1) at (16.2,-0.9) {$\hat{p}_t = \alpha_{t,1}/S_t$};
+\node[box, minimum width=17mm] (out2) at (16.2,-1.9) {$\hat{u}_t = 2/S_t$};
+
+% ---------- alert audit ----------
+\node[box, minimum width=28mm, fill=black!6] (alert) at (11.6,-2.3)
+  {Alert enrichment vs.\ toxicophore SMARTS\\\scriptsize Eq.~\eqref{eq:enrichment}};
+
+% ---------- arrows ----------
+\draw[arr] (mol) -- (l2);
+\draw[arr] (mol.north east) -- (l1.west);
+\draw[arr] (mol.south east) -- (l3.west);
+\draw[arr] (l1.east) -- (jk.north west);
+\draw[arr] (l2.east) -- (jk.west);
+\draw[arr] (l3.east) -- (jk.south west);
+\draw[arr] (jk) -- (tar);
+\draw[arr] (tar.north east) -- (proto.west);
+\draw[arr] (tar.south east) -- (attn.west);
+\draw[arr] (proto.east) -- (ctgf.west);
+\draw[arr] (ctgf) -- (ev);
+\draw[arr] (ev.south) -- (out1.north);
+\draw[arr] (out1.south) -- (out2.north);
+\draw[arr] (attn.south) |- (alert.east);
+\draw[arr, dashed] (proto.south) -- (11.0,-1.6) -- (alert.north east);
+
+\end{tikzpicture}
+\caption{ToxGuard-GNN. An edge-featured graph isomorphism encoder with
+jumping-knowledge concatenation produces atom embeddings $H$. The Toxicophore
+Attention Readout pools $H$ with $K$ learnable prototype queries, emitting
+both a structured graph representation $P$ and a per-atom attribution map
+$\bar{\alpha}$ at no extra cost. Cross-Task Gated Fusion gives every endpoint
+a learned query and a multiplicative gate over $P$, so sharing is selective
+rather than uniform. Evidential heads convert the endpoint representation into
+a Beta posterior, yielding a probability $\hat{p}_t$ and an epistemic
+uncertainty $\hat{u}_t$ in a single forward pass. After training, the
+attribution maps are scored against curated toxicophore SMARTS patterns,
+which converts the prototypes into named chemical concepts.}
+\label{fig:architecture}
+\end{figure*}

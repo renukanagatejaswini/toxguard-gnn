@@ -1,0 +1,46 @@
+{
+  "alert_enrichment": {
+    "n_molecules_with_alerts": 321,
+    "per_alert_mean_enrichment": {
+      "aldehyde": 1.0641692348501899,
+      "alkyl_halide": 1.1413631720299071,
+      "anilide": 1.1191831886147459,
+      "aromatic_amine": 1.187767367594052,
+      "aromatic_azo": 0.8416639789938927,
+      "aromatic_nitro": 0.9822786758212667,
+      "aziridine": 2.1905947476625443,
+      "beta_lactam": 0.8583679385483265,
+      "epoxide": 1.2903408367186784,
+      "hydrazine": 1.1486331678926944,
+      "michael_acceptor": 1.008637624113141,
+      "nitroaromatic": 0.9822786758212667,
+      "nitroso": 0.8716739118099213,
+      "phenol": 0.8998799819152715,
+      "polyhalogenated_ring": 0.8556234783359936,
+      "quinone": 1.0020069811079237,
+      "sulfonate_ester": 1.4750263839960098,
+      "thiocarbonyl": 2.6112644768186977
+    },
+    "per_prototype_mean_enrichment": {
+      "0": 1.024445772025997,
+      "1": 1.0770305639490885,
+      "2": 1.139077595985719,
+      "3": 1.0428562075842327,
+      "4": 1.0490692657420815,
+      "5": 1.0530916358867701,
+      "6": 1.200380802154541,
+      "7": 0.9855092550716261
+    },
+    "overall_mean_enrichment": 1.071432637300007
+  },
+  "prototype_labels": {
+    "0": "thiocarbonyl (enrichment 2.44)",
+    "1": "thiocarbonyl (enrichment 3.44)",
+    "2": "hydrazine (enrichment 2.03)",
+    "3": "thiocarbonyl (enrichment 2.69)",
+    "4": "thiocarbonyl (enrichment 3.04)",
+    "5": "thiocarbonyl (enrichment 3.29)",
+    "6": "hydrazine (enrichment 2.48)",
+    "7": "thiocarbonyl (enrichment 2.14)"
+  }
+}

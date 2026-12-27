@@ -1,0 +1,66 @@
+% =====================================================================
+%  Front matter: title, authors, abstract, index terms
+% =====================================================================
+
+\title{ToxGuard-GNN: Multi-Task Uncertainty-Aware Graph Neural Networks
+with Substructure-Level Attribution for Molecular Toxicity and
+Drug-Safety Prediction}
+
+\author{
+\IEEEauthorblockN{Author One\IEEEauthorrefmark{1}, Author Two\IEEEauthorrefmark{1}, Author Three\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department of Artificial Intelligence and Data Science\\
+Lakireddy Bali Reddy College of Engineering, Mylavaram, Andhra Pradesh, India\\
+Email: author@lbrce.ac.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Late-stage attrition caused by unforeseen toxicity remains one of the most
+expensive failure modes in pharmaceutical development, and a large share of
+compounds that reach clinical evaluation are withdrawn for safety reasons
+rather than for lack of efficacy. Computational screening can remove such
+liabilities early, but three obstacles have kept deep models out of regulated
+safety workflows. First, toxicity endpoints are sparse and severely
+imbalanced: a public panel such as Tox21 leaves between $5\%$ and $20\%$ of
+its label matrix unobserved and contains as few as $3\%$ actives for some
+receptors, so a shared trunk trained on all endpoints suffers negative
+transfer. Second, a conventional classifier emits a point probability and is
+therefore unable to say when a molecule falls outside the chemistry it was
+trained on, which is precisely the regime in which a safety prediction must
+not be trusted. Third, a scalar score offers a medicinal chemist no indication
+of \emph{which} fragment carries the alert, so the prediction cannot be acted
+on synthetically. We present ToxGuard-GNN, a graph neural network that
+addresses the three jointly. An edge-featured graph isomorphism encoder
+propagates bond order, conjugation and ring membership rather than atom
+descriptors alone. A Toxicophore Attention Readout replaces mean pooling with
+$K$ learnable prototype queries that cross-attend over atom embeddings,
+yielding both a structured graph representation and a per-atom attribution map
+that can be scored against curated structural alerts. A Cross-Task Gated
+Fusion module lets each endpoint attend selectively over those prototypes, so
+data-poor assays borrow evidence from correlated assays without being
+dominated by them. Finally, each endpoint is predicted by an evidential head
+whose Beta posterior supplies a calibrated probability and an epistemic
+uncertainty in a single forward pass, with no ensembling and no sampling,
+which turns abstention into a first-class output. We evaluate on the public
+MoleculeNet panels Tox21 ($7{,}831$ compounds, $12$ endpoints), ClinTox
+($1{,}478$ compounds, $2$ endpoints) and SIDER ($1{,}427$ compounds, $27$
+endpoints) under Bemis--Murcko scaffold splits, which measure generalisation
+to chemical series never seen in training, and we compare against two
+fingerprint baselines (ECFP4 with random forest and with support vector
+machine) and five graph baselines (GCN, GAT, GIN, MPNN and AttentiveFP)
+trained under an identical protocol. Significance is assessed by a paired
+bootstrap over molecules, calibration by expected calibration error, and the
+usefulness of the uncertainty by a coverage--risk analysis in which the most
+uncertain predictions are progressively abstained upon. An ablation isolates
+the contribution of each of the three components, and an attribution study
+quantifies how much attention mass the learned prototypes place on recognised
+toxicophores such as nitroaromatics, aromatic amines, epoxides, quinones and
+Michael acceptors.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Graph neural networks, molecular toxicity prediction, drug safety, evidential
+deep learning, uncertainty quantification, multi-task learning, explainable
+artificial intelligence, Tox21, structural alerts, scaffold split.
+\end{IEEEkeywords}

@@ -1,0 +1,43 @@
+{
+  "alert_enrichment": {
+    "n_molecules_with_alerts": 66,
+    "per_alert_mean_enrichment": {
+      "aldehyde": 1.592983583272034e-06,
+      "alkyl_halide": 3.25579334795475,
+      "anilide": 0.3843398834578693,
+      "aromatic_amine": 0.23136296416505187,
+      "aromatic_azo": 0.0008693209613284125,
+      "aromatic_nitro": 6.8999065399169925,
+      "beta_lactam": 7.42054403659673e-05,
+      "epoxide": 0.08958630514248511,
+      "hydrazine": 0.021499585185665637,
+      "michael_acceptor": 0.4716140669261667,
+      "nitroaromatic": 6.8999065399169925,
+      "nitroso": 2.017581030726433,
+      "phenol": 0.2861201644415038,
+      "polyhalogenated_ring": 3.1556037068367004,
+      "thiocarbonyl": 0.19119453696825986
+    },
+    "per_prototype_mean_enrichment": {
+      "0": 1.1921107361185772,
+      "1": 1.1985550126217608,
+      "2": 1.195679818876394,
+      "3": 1.1850766559102894,
+      "4": 1.209631378461757,
+      "5": 1.2063245916756888,
+      "6": 1.223655225523725,
+      "7": 1.205283702462532
+    },
+    "overall_mean_enrichment": 1.2020396402063405
+  },
+  "prototype_labels": {
+    "0": "nitroaromatic (enrichment 6.90)",
+    "1": "nitroaromatic (enrichment 6.90)",
+    "2": "nitroaromatic (enrichment 6.90)",
+    "3": "nitroaromatic (enrichment 6.90)",
+    "4": "nitroaromatic (enrichment 6.90)",
+    "5": "nitroaromatic (enrichment 6.90)",
+    "6": "nitroaromatic (enrichment 6.90)",
+    "7": "nitroaromatic (enrichment 6.90)"
+  }
+}

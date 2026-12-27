@@ -1,0 +1,41 @@
+\begin{algorithm}[!t]
+\caption{ToxGuard-GNN training step}
+\label{alg:toxguard}
+\begin{algorithmic}[1]
+\REQUIRE mini-batch $\{(G_i, y_i, \mathbf{m}_i)\}_{i=1}^{B}$; parameters
+$\theta$; positive weights $\pi \in \mathbb{R}^T$; global step $s$; total steps
+$S$; base learning rate $\eta_0$; epoch index $\tau$; anneal epochs $E_a$;
+divergence weight $\lambda$
+\ENSURE updated parameters $\theta$
+\STATE $\eta \leftarrow \textsc{CosineLR}(s, S, \eta_0)$ \COMMENT{stateless; resume-safe}
+\STATE $\kappa \leftarrow \min(1, (\tau + 1)/E_a)$ \COMMENT{anneal the KL term}
+\FOR{each graph $G_i$ in the batch (vectorised)}
+    \STATE $h^{(0)} \leftarrow W_{\text{in}} X_i$
+    \FOR{$\ell = 1$ \TO $L$}
+        \STATE $a_v \leftarrow \sum_{u \in \mathcal{N}(v)} \mathrm{ReLU}(h^{(\ell-1)}_u + W_e e_{uv})$
+        \STATE $h^{(\ell)}_v \leftarrow h^{(\ell-1)}_v + \mathrm{Drop}(\mathrm{ReLU}(\mathrm{BN}(\mathrm{MLP}^{(\ell)}((1{+}\epsilon^{(\ell)})h^{(\ell-1)}_v + a_v))))$
+    \ENDFOR
+    \STATE $H_i \leftarrow [h^{(1)} \| \cdots \| h^{(L)}]$ \COMMENT{jumping knowledge}
+    \STATE $\bar{\alpha}_i \leftarrow$ segment-softmax over atoms of $G_i$ \COMMENT{Eq.~\eqref{eq:attn}}
+    \STATE $P_i \leftarrow \mathrm{LN}(W_O \sum_v \bar{\alpha}_{i,v,\cdot} v_{i,v})$ \COMMENT{Eq.~\eqref{eq:proto}}
+    \FOR{$t = 1$ \TO $T$}
+        \STATE $\beta_{t,\cdot} \leftarrow \mathrm{softmax}_k(\langle P_{i,k}, W_\tau w_t\rangle/\sqrt{d})$
+        \STATE $g_{t,k} \leftarrow \sigma(W_g[w_t \| P_{i,k}] + b_g)$
+        \STATE $z_{i,t} \leftarrow \mathrm{LN}(\sum_k \beta_{t,k}(g_{t,k} \odot P_{i,k}))$ \COMMENT{Eq.~\eqref{eq:fusion}}
+        \STATE $e_{i,t,c} \leftarrow \mathrm{softplus}(\langle \phi(z_{i,t}), \theta_{t,c}\rangle + b_{t,c})$
+        \STATE $\alpha_{i,t,c} \leftarrow e_{i,t,c} + 1$; \quad $S_{i,t} \leftarrow \sum_c \alpha_{i,t,c}$
+    \ENDFOR
+\ENDFOR
+\STATE $\mathcal{L} \leftarrow 0$; \quad $N \leftarrow \sum_{i,t} m_{i,t}$
+\FOR{$i = 1$ \TO $B$, $t = 1$ \TO $T$}
+    \IF{$m_{i,t} = 0$}
+        \STATE \textbf{continue} \COMMENT{unobserved label: no gradient, no denominator}
+    \ENDIF
+    \STATE $\omega \leftarrow \pi_t$ \textbf{if} $y_{i,t} = 1$ \textbf{else} $1$
+    \STATE $\mathcal{L} \leftarrow \mathcal{L} + \omega \big( \mathcal{L}^{\text{data}}_{i,t} + \lambda \kappa \mathcal{L}^{\text{KL}}_{i,t} \big)$ \COMMENT{Eqs.~\eqref{eq:ldata},~\eqref{eq:lkl}}
+\ENDFOR
+\STATE $\mathcal{L} \leftarrow \mathcal{L} / \max(N, 1)$
+\STATE $\theta \leftarrow \textsc{AdamW}(\theta, \nabla_\theta \mathcal{L}, \eta)$ with gradient-norm clipping
+\RETURN $\theta$
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,482 @@
+\section{Results and Discussion}
+\label{sec:results}
+
+\begin{fillinbox}
+\textbf{How to complete this section.} Every cell marked \PH\ is produced by
+the released code; no number in this section has been estimated or assumed.
+Run \texttt{python run\_all.py --dataset tox21 --seeds 3 --epochs 100}, then
+\texttt{--dataset clintox} and \texttt{--dataset sider}. The script writes
+\texttt{results/summary\_\textless dataset\textgreater .json} and prints LaTeX tabular bodies that
+can be pasted directly over the placeholder rows below. Each subsection ends
+with a note, in this typeface, stating precisely which claim the corresponding
+table does or does not license, so that the written discussion follows the
+measurement rather than preceding it. Delete these notes before submission.
+\end{fillinbox}
+
+\subsection{Main Comparison on Tox21}
+
+Table~\ref{tab:main_tox21} reports the primary comparison: the proposed model
+against two fingerprint baselines and five graph baselines, under the balanced
+scaffold split, averaged over three seeds. ROC-AUC and PRC-AUC are
+macro-averaged over the twelve endpoints; balanced accuracy and MCC use
+validation-tuned per-endpoint thresholds; ECE measures calibration and AURC
+summarises the coverage--risk curve, both lower being better. AURC is
+reported only for models that emit an uncertainty, which excludes every
+baseline and ablation A3.
+
+\begin{table*}[!t]
+\centering
+\caption{Main comparison on Tox21 under balanced Bemis--Murcko scaffold
+splits, mean $\pm$ standard deviation over three seeds. Arrows indicate
+whether higher or lower is better. AURC is defined only for models that emit
+an uncertainty estimate.}
+\label{tab:main_tox21}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llcccccc}
+\hline
+\textbf{Family} & \textbf{Model} & \textbf{ROC-AUC} $\uparrow$ & \textbf{PRC-AUC} $\uparrow$ & \textbf{Bal.\ Acc.} $\uparrow$ & \textbf{MCC} $\uparrow$ & \textbf{ECE} $\downarrow$ & \textbf{AURC} $\downarrow$ \\
+\hline
+\multirow{2}{*}{Fingerprint}
+ & ECFP4 + RF~\cite{rogers2010extended, breiman2001random} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+ & ECFP4 + SVM~\cite{rogers2010extended} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+\hline
+\multirow{5}{*}{Graph}
+ & GCN~\cite{kipf2017semi} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+ & GAT~\cite{velickovic2018graph} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+ & GIN~\cite{xu2019powerful} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+ & MPNN~\cite{gilmer2017neural} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+ & AttentiveFP~\cite{xiong2020pushing} & \PHs & \PHs & \PHs & \PHs & \PHs & --- \\
+\hline
+Proposed & \textbf{ToxGuard-GNN} & \PHs & \PHs & \PHs & \PHs & \PHs & \PHs \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{fillinbox}
+Write the comparison in this order, and only to the extent the numbers
+support it. (i) Proposed versus the strongest graph baseline, quoting the
+ROC-AUC difference and the bootstrap interval from
+Table~\ref{tab:significance}; if the interval includes zero, say that the
+difference is not significant rather than describing it as an improvement.
+(ii) Proposed versus ECFP4 + RF, which is the baseline most likely to be
+competitive on the smaller endpoints; a strong fingerprint result is a finding
+worth stating plainly, not a defect to be explained away. (iii) PRC-AUC
+separately from ROC-AUC, since a gain in one and not the other is
+informative about where in the ranking the model improved. (iv) ECE, noting
+that the evidential objective is expected to help here and reporting whether
+it did.
+\end{fillinbox}
+
+\subsection{Per-Endpoint Behaviour}
+
+Macro averages conceal the behaviour that matters most for this dataset, which
+is what happens on the endpoints with the fewest actives.
+Table~\ref{tab:per_task} therefore gives per-endpoint ROC-AUC for the proposed
+model and the two strongest baselines, alongside each endpoint's active rate.
+
+\begin{table*}[!t]
+\centering
+\caption{Per-endpoint ROC-AUC on Tox21 (scaffold split, mean over three
+seeds), ordered by active rate. The rightmost column is the difference between
+the proposed model and the better of the two baselines shown.}
+\label{tab:per_task}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Endpoint} & \textbf{Active \%} & \textbf{ECFP4 + RF} & \textbf{Best graph baseline} & \textbf{ToxGuard-GNN} & \textbf{$\Delta$} & \textbf{Mean $\hat{u}$} \\
+\hline
+NR-AR          & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-AR-LBD      & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-PPAR-gamma  & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-Aromatase   & \PH & \PH & \PH & \PH & \PH & \PH \\
+SR-ATAD5       & \PH & \PH & \PH & \PH & \PH & \PH \\
+SR-HSE         & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-ER-LBD      & \PH & \PH & \PH & \PH & \PH & \PH \\
+SR-p53         & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-AhR         & \PH & \PH & \PH & \PH & \PH & \PH \\
+NR-ER          & \PH & \PH & \PH & \PH & \PH & \PH \\
+SR-ARE         & \PH & \PH & \PH & \PH & \PH & \PH \\
+SR-MMP         & \PH & \PH & \PH & \PH & \PH & \PH \\
+\hline
+\textbf{Macro mean} & --- & \PH & \PH & \PH & \PH & \PH \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{fillinbox}
+The specific claim Cross-Task Gated Fusion is designed to support is that
+\emph{sparse} endpoints benefit. Test it directly: compute the correlation
+between active rate and $\Delta$, and report it. If $\Delta$ is largest for the
+lowest active rates, the mechanism works as intended and should be stated as
+such. If $\Delta$ is uniform across endpoints, the gain is attributable to the
+encoder or readout rather than to selective sharing, and the paper should say
+so; the ablation in Table~\ref{tab:ablation} is the arbiter. Also report the
+mean uncertainty per endpoint: higher $\hat{u}$ on the sparse endpoints is the
+behaviour a calibrated model should exhibit, and is itself a result.
+\end{fillinbox}
+
+\subsection{Transfer to ClinTox and SIDER}
+
+Table~\ref{tab:other_datasets} reports the same comparison on ClinTox and
+SIDER. ClinTox tests whether the architecture holds up on the endpoint closest
+to the clinical question, with only $1{,}478$ molecules. SIDER tests the
+fusion module where it should matter most, with $27$ correlated organ-class
+endpoints over $1{,}427$ molecules.
+
+\begin{table}[!t]
+\centering
+\caption{ClinTox and SIDER, scaffold split, mean $\pm$ standard deviation over
+three seeds. Macro ROC-AUC.}
+\label{tab:other_datasets}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lcc}
+\hline
+\textbf{Model} & \textbf{ClinTox} & \textbf{SIDER} \\
+\hline
+ECFP4 + RF~\cite{breiman2001random} & \PHs & \PHs \\
+ECFP4 + SVM & \PHs & \PHs \\
+GCN~\cite{kipf2017semi} & \PHs & \PHs \\
+GAT~\cite{velickovic2018graph} & \PHs & \PHs \\
+GIN~\cite{xu2019powerful} & \PHs & \PHs \\
+MPNN~\cite{gilmer2017neural} & \PHs & \PHs \\
+AttentiveFP~\cite{xiong2020pushing} & \PHs & \PHs \\
+\textbf{ToxGuard-GNN} & \PHs & \PHs \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+SIDER is widely observed to be a dataset on which all methods cluster within a
+narrow band, because organ-class labels are noisy and only weakly determined
+by structure. If the proposed model does not separate from the baselines here,
+report that honestly and attribute it to label noise rather than to the
+architecture; a paper that claims uniform superiority across every panel is
+less credible than one that explains where its mechanism does and does not
+apply.
+\end{fillinbox}
+
+\subsection{Ablation}
+
+Table~\ref{tab:ablation} removes one component at a time. A4, the encoder with
+mean pooling and a shared trunk, is the internal reference: the gap between A4
+and the full model is the total contribution of the proposed architecture, and
+the gap between A4 and GIN in Table~\ref{tab:main_tox21} isolates the
+contribution of bond features in the message function.
+
+\begin{table}[!t]
+\centering
+\caption{Ablation on Tox21 (scaffold split, seed $0$). ``Attribution''
+indicates whether the variant produces an atom-level attribution map, and
+``Uncertainty'' whether it produces an epistemic uncertainty.}
+\label{tab:ablation}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lccccc}
+\hline
+\textbf{Variant} & \textbf{ROC-AUC} & \textbf{PRC-AUC} & \textbf{ECE} & \textbf{Attr.} & \textbf{Unc.} \\
+\hline
+Full model & \PH & \PH & \PH & yes & yes \\
+A1: no TAR & \PH & \PH & \PH & no & yes \\
+A2: no CTGF & \PH & \PH & \PH & yes & yes \\
+A3: no evidence & \PH & \PH & \PH & yes & no \\
+A4: encoder only & \PH & \PH & \PH & no & no \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+Report each component's marginal contribution as (full $-$ ablated), with the
+bootstrap interval from Table~\ref{tab:significance}. Two outcomes deserve
+explicit discussion if they occur. First, if A3 matches or exceeds the full
+model on ROC-AUC, then the evidential formulation costs some discrimination;
+the correct framing is that it buys calibration and abstention at a small cost
+in ranking, and the ECE and AURC columns quantify that trade. Second, if A1
+matches the full model, then the attribution comes for free rather than at a
+cost, which is a positive result and should be stated as such.
+\end{fillinbox}
+
+\subsection{Calibration and Selective Prediction}
+
+Table~\ref{tab:selective} reports the coverage--risk curve. Predictions are
+ranked by $\hat{u}$ and the most uncertain fraction is abstained upon.
+
+\begin{table}[!t]
+\centering
+\caption{Coverage--risk analysis on the Tox21 test partition. Risk is
+$1 - \text{ROC-AUC}$ over the retained predictions. A falling curve indicates
+that the model's own uncertainty identifies its errors.}
+\label{tab:selective}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Coverage} & \textbf{Retained labels} & \textbf{ROC-AUC} & \textbf{Risk} $\downarrow$ \\
+\hline
+$1.0$ (no abstention) & \PH & \PH & \PH \\
+$0.9$ & \PH & \PH & \PH \\
+$0.8$ & \PH & \PH & \PH \\
+$0.7$ & \PH & \PH & \PH \\
+$0.6$ & \PH & \PH & \PH \\
+$0.5$ & \PH & \PH & \PH \\
+\hline
+\multicolumn{3}{l}{AURC (area under the risk--coverage curve)} & \PH \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+This is the table that substantiates the paper's trust argument, so state the
+result precisely: the risk at full coverage, the risk at $0.8$ coverage, and
+the relative reduction. For a reference point, compare against abstention
+driven by $|\hat{p} - 0.5|$ instead of by $\hat{u}$, which the code can also
+produce: if the evidential uncertainty is no better than distance from the
+decision boundary, the extra machinery is not earning its place and the paper
+should concede that. If the curve is non-monotonic, do not smooth over it;
+report it and note that abstention beyond a certain level begins removing
+easy negatives as well as hard cases.
+\end{fillinbox}
+
+\subsection{Statistical Significance}
+
+Table~\ref{tab:significance} reports the paired bootstrap over molecules,
+$2000$ resamples, comparing the proposed model against every baseline and
+every ablation.
+
+\begin{table}[!t]
+\centering
+\caption{Paired bootstrap over molecules ($2000$ resamples) on the Tox21 test
+partition. $\Delta$ is macro ROC-AUC of the proposed model minus that of the
+comparator; an interval excluding zero indicates significance at the $5\%$
+level.}
+\label{tab:significance}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Comparator} & \textbf{$\Delta$ ROC-AUC} & \textbf{95\% CI} & \textbf{$p$} \\
+\hline
+ECFP4 + RF & \PH & \PH & \PH \\
+ECFP4 + SVM & \PH & \PH & \PH \\
+GCN & \PH & \PH & \PH \\
+GAT & \PH & \PH & \PH \\
+GIN & \PH & \PH & \PH \\
+MPNN & \PH & \PH & \PH \\
+AttentiveFP & \PH & \PH & \PH \\
+A1: no TAR & \PH & \PH & \PH \\
+A2: no CTGF & \PH & \PH & \PH \\
+A3: no evidence & \PH & \PH & \PH \\
+A4: encoder only & \PH & \PH & \PH \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{What the Prototypes Learned}
+
+Table~\ref{tab:prototypes} reports, for each of the $K = 8$ prototypes, the
+structural alert on which it places the most attention mass and the
+corresponding enrichment from \eqref{eq:enrichment}, computed over the entire
+test partition with no per-molecule human annotation.
+
+\begin{table}[!t]
+\centering
+\caption{Learned prototypes labelled by their highest-enrichment structural
+alert on the Tox21 test partition. Enrichment of $1.0$ means attention is
+spread uniformly over the molecule; values above $1.0$ indicate concentration
+on the alert.}
+\label{tab:prototypes}
+\renewcommand{\arraystretch}{1.2}
+\scriptsize
+\begin{tabular}{cp{2.3cm}cp{2.0cm}}
+\hline
+\textbf{$k$} & \textbf{Dominant alert} & \textbf{Enrichment} & \textbf{Endpoints with highest $\beta_{t,k}$} \\
+\hline
+$1$ & \PH & \PH & \PH \\
+$2$ & \PH & \PH & \PH \\
+$3$ & \PH & \PH & \PH \\
+$4$ & \PH & \PH & \PH \\
+$5$ & \PH & \PH & \PH \\
+$6$ & \PH & \PH & \PH \\
+$7$ & \PH & \PH & \PH \\
+$8$ & \PH & \PH & \PH \\
+\hline
+\multicolumn{2}{l}{Mean enrichment over all alerts} & \PH & \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+Two caveats must appear in the discussion of this table, or a reviewer will
+raise them. First, enrichment measures correlation between attention and a
+pattern, not causal reliance: a prototype may attend to a nitro group because
+nitro groups co-occur with the true determinant. Say so. Second, if several
+prototypes collapse onto the same alert, the effective $K$ is smaller than the
+nominal $K$; report the number of distinct dominant alerts and relate it to the
+$K$ sensitivity result. The honest interpretation of a mean enrichment only
+slightly above $1.0$ is that attention is diffuse, which weakens the
+interpretability claim without affecting the accuracy claims.
+\end{fillinbox}
+
+\subsection{Computational Cost}
+
+Table~\ref{tab:cost} reports parameter counts, training time and inference
+throughput. The comparison of interest is against ensembles and Monte Carlo
+dropout, which obtain uncertainty by repeated evaluation: a five-member
+ensemble multiplies inference cost fivefold, whereas the evidential heads
+obtain $\hat{u}$ within the single pass that already computes $\hat{p}$.
+
+\begin{table}[!t]
+\centering
+\caption{Computational cost on Tox21. Throughput is measured at batch size
+$256$ on the stated GPU. The last two rows are reference points for obtaining
+uncertainty by sampling instead of evidentially.}
+\label{tab:cost}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lcccc}
+\hline
+\textbf{Model} & \textbf{Params} & \textbf{s/epoch} & \textbf{mol/s} & \textbf{Unc.} \\
+\hline
+ECFP4 + RF & --- & \PH & \PH & no \\
+GCN & \PH & \PH & \PH & no \\
+GAT & \PH & \PH & \PH & no \\
+GIN & \PH & \PH & \PH & no \\
+MPNN & \PH & \PH & \PH & no \\
+AttentiveFP & \PH & \PH & \PH & no \\
+\textbf{ToxGuard-GNN} & \PH & \PH & \PH & \textbf{yes} \\
+\hline
+A4 + MC dropout ($20$ samples) & \PH & \PH & \PH & yes \\
+A4 + deep ensemble ($5$ members) & \PH & \PH & \PH & yes \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity to the Two New Hyperparameters}
+
+Table~\ref{tab:sensitivity} varies the number of prototypes $K$ and the
+divergence weight $\lambda$, holding everything else fixed. The purpose is to
+establish that the model's advantage, if any, is not the product of a narrow
+and fragile setting.
+
+\begin{table}[!t]
+\centering
+\caption{Sensitivity to the number of prototypes $K$ and the divergence
+weight $\lambda$ on Tox21 (scaffold split, seed $0$). Validation macro
+ROC-AUC, with test ROC-AUC for the selected setting.}
+\label{tab:sensitivity}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Setting} & \textbf{Val ROC-AUC} & \textbf{Test ROC-AUC} & \textbf{ECE} \\
+\hline
+$K = 4$ & \PH & \PH & \PH \\
+$K = 8$ (selected) & \PH & \PH & \PH \\
+$K = 16$ & \PH & \PH & \PH \\
+\hline
+$\lambda = 0.01$ & \PH & \PH & \PH \\
+$\lambda = 0.1$ (selected) & \PH & \PH & \PH \\
+$\lambda = 1.0$ & \PH & \PH & \PH \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Scaffold versus Random Split}
+
+Table~\ref{tab:split_gap} quantifies the optimism of random splitting, which
+is the single largest source of incomparability in the published literature on
+these datasets.
+
+\begin{table}[!t]
+\centering
+\caption{Macro ROC-AUC on Tox21 under random and scaffold splits. The gap is
+the optimism introduced by allowing analogues of test compounds into training.}
+\label{tab:split_gap}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lccc}
+\hline
+\textbf{Model} & \textbf{Random} & \textbf{Scaffold} & \textbf{Gap} \\
+\hline
+ECFP4 + RF & \PH & \PH & \PH \\
+Best graph baseline & \PH & \PH & \PH \\
+\textbf{ToxGuard-GNN} & \PH & \PH & \PH \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+If the proposed model's gap is smaller than the baselines', that is evidence of
+better generalisation to unseen chemical series and is worth stating. It also
+provides the right context for comparing against published numbers obtained
+under random splits, which should never be set beside scaffold-split results
+without noting the difference.
+\end{fillinbox}
+
+\subsection{Comparison with Published Results}
+
+Table~\ref{tab:published} places the proposed model beside figures reported in
+the literature for the same datasets. The comparison is indicative only, and
+the final column states why: split protocol, seed count, featurisation and
+pre-training corpus all differ between papers. The retrained baselines in
+Table~\ref{tab:main_tox21} remain the controlled comparison.
+
+\begin{table}[!t]
+\centering
+\caption{Indicative comparison with published Tox21 results. Protocols differ
+between papers, so these figures are not a controlled comparison; see
+Table~\ref{tab:main_tox21} for baselines retrained under an identical
+pipeline.}
+\label{tab:published}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{lcp{2.7cm}}
+\hline
+\textbf{Method} & \textbf{Reported ROC-AUC} & \textbf{Protocol caveat} \\
+\hline
+DeepTox~\cite{mayr2016deeptox} & \PH & Challenge split, descriptor ensemble \\
+AttentiveFP~\cite{xiong2020pushing} & \PH & Random 3-fold \\
+GROVER~\cite{rong2020self} & \PH & Scaffold, pre-trained on 10M molecules \\
+ToxKG + GNN~\cite{xie2025graph} & \PH & Random, external knowledge graph \\
+\textbf{ToxGuard-GNN} & \PH & \textbf{Scaffold, 3 seeds, no pre-training} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{fillinbox}
+Fill this table only from figures you have read in the cited papers
+themselves. Do not transcribe numbers from secondary comparison tables in
+other papers, which propagate errors. Where a cited paper reports a range over
+folds, quote the mean and say so. Pre-trained models will in general score
+higher than a model trained from scratch; the appropriate framing is that
+pre-training is orthogonal and composable with this architecture, not that the
+comparison is unfair.
+\end{fillinbox}
+
+\subsection{Limitations}
+
+Four limitations bear on how the results should be read, and they are stated
+here rather than deferred.
+
+First, the panels used are in-vitro and surrogate endpoints. Activity at a
+nuclear receptor or a stress-response pathway is a mechanistic signal, not a
+clinical outcome; ClinTox is closer to the clinic but is small and reflects
+historical trial decisions with their own biases. No result in this paper
+licenses a claim about human toxicity in a patient.
+
+Second, the attribution is correlational. Enrichment establishes that a
+prototype's attention coincides with a structural alert, not that the model
+depends on that substructure causally. A counterfactual test, in which the
+alert is synthetically modified and the change in prediction is measured,
+would be stronger and is left to future work.
+
+Third, scaffold splitting is a proxy for distribution shift, not a measure of
+it. It removes framework overlap but leaves other forms of similarity intact,
+and real screening libraries differ from Tox21 in ways no split of Tox21 can
+simulate.
+
+Fourth, the uncertainty is epistemic vacuity derived from a Beta posterior
+under a particular objective. It is not a calibrated probability of being
+wrong, and the coverage--risk curve measures its practical ranking quality,
+not its absolute correctness. A model that abstains on $20\%$ of compounds
+still errs on the $80\%$ it retains.

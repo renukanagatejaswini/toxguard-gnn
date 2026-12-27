@@ -1,0 +1,169 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\IEEEPARstart{B}{ringing} a new medicine to market is among the most
+capital-intensive activities in modern industry, and the dominant contributor
+to that cost is not the expense of the compounds that succeed but the expense
+of the compounds that fail~\cite{paul2010improve}. Analyses of industrial
+pipelines consistently show that a large fraction of candidates are abandoned
+after substantial investment, and that safety, rather than insufficient
+efficacy, accounts for a major share of those
+terminations~\cite{cook2014lessons}. The economics are unforgiving: the later a liability is
+discovered, the more of the development budget has already been committed, so
+a toxicity signal detected in a Phase II trial is orders of magnitude more
+expensive than the same signal detected before synthesis. Compounds also continue to be
+withdrawn from the market after approval, once rare adverse events accumulate
+in a larger population~\cite{onakpoya2016postmarketing}. Any method that moves the
+detection of a safety liability earlier therefore has leverage out of
+proportion to its computational cost.
+
+This recognition motivated a deliberate shift in regulatory toxicology away
+from low-throughput animal studies and towards mechanism-oriented in-vitro
+screening. The Tox21 programme assembled a quantitative high-throughput
+screening panel covering nuclear-receptor and stress-response
+pathways~\cite{huang2016tox21challenge}, and the United States Environmental
+Protection Agency's ToxCast programme extended the same philosophy to several
+hundred in-vitro assays over a chemically diverse
+library~\cite{richard2016toxcast}. Together with curated post-marketing
+resources such as SIDER, which links approved drugs to adverse reactions coded
+by system organ class~\cite{kuhn2016sider}, and with data-driven collections of
+clinical-trial outcomes~\cite{gayvert2016data}, these efforts produced for the
+first time label matrices large enough to train modern machine-learning models
+on safety-relevant endpoints. The MoleculeNet benchmark consolidated them into
+standard splits and metrics~\cite{wu2018moleculenet}, and the Tox21 Data
+Challenge demonstrated concretely that deep networks could outperform the
+descriptor-based models that had defined quantitative structure--activity
+relationship practice for decades~\cite{mayr2016deeptox}.
+
+The representation used by those early deep models, however, was inherited
+from the descriptor era. Extended-connectivity fingerprints enumerate circular
+substructures into a fixed hash~\cite{rogers2010extended}, and while they
+remain a strong and still widely used baseline when paired with ensemble
+learners~\cite{breiman2001random}, the enumeration is fixed in advance and
+cannot adapt to the endpoint being predicted. Graph neural networks removed
+that constraint by learning the representation directly on the molecular
+graph, where atoms are nodes and bonds are edges. The line of work runs from
+spectral convolution~\cite{kipf2017semi} through attention over
+neighbourhoods~\cite{velickovic2018graph}, the message-passing
+formalism~\cite{gilmer2017neural}, the expressivity analysis that produced the
+graph isomorphism network~\cite{xu2019powerful}, directed bond-level message
+passing~\cite{yang2019analyzing}, and graph attention tailored to molecular
+property prediction~\cite{xiong2020pushing}. Self-supervised pre-training on
+large unlabelled corpora pushed accuracy further~\cite{rong2020self}, and
+recent work documents how thoroughly the graph formulation has displaced fixed
+descriptors across toxicology~\cite{xie2025graph}.
+
+Despite this progress, three obstacles continue to separate a high benchmark
+score from a model a safety assessor would actually rely on, and they motivate
+the present work.
+
+\subsection{Sparsity and imbalance across correlated endpoints}
+
+Toxicity is not one label but many, and the label matrix is both incomplete
+and skewed. In Tox21, individual compounds are frequently untested on a subset
+of the twelve assays, so a sizeable portion of the matrix is simply missing,
+and the observed entries are dominated by inactives, with active rates for
+several receptors in the single digits. The endpoints are also correlated
+through shared biology: a compound that activates the aryl hydrocarbon
+receptor is more likely to show oxidative-stress response. Multi-task
+learning is therefore the natural formulation, and
+massively multi-task networks were an early demonstration of its value in this
+domain~\cite{ramsundar2015massively}. Yet the usual implementation, a single
+shared trunk with one linear head per endpoint, forces every task to consume
+the same pooled vector. Gradients from data-rich endpoints dominate the shared
+parameters, and the endpoints that would benefit most from transfer are the
+ones most likely to be harmed by it. What is required is a mechanism by which
+each endpoint can select the parts of the representation relevant to it.
+
+\subsection{The absence of a trustworthy abstention signal}
+
+A model deployed in screening will inevitably be shown chemistry unlike its
+training set, and in that regime the correct output is not a confident guess
+but an admission of ignorance. A sigmoid output cannot provide one: a network
+can be simultaneously wrong and highly confident, and modern networks are
+known to be systematically overconfident~\cite{guo2017calibration}.
+Uncertainty can be recovered by Monte Carlo dropout or by deep
+ensembles~\cite{lakshminarayanan2017simple}, and both have been
+examined for molecular property prediction~\cite{hirschfeld2020uncertainty},
+but each multiplies inference cost by the number of samples or members, which
+is an awkward tax when the screening library contains millions of compounds.
+Evidential learning offers an alternative in which the network predicts the
+parameters of a distribution over the class probabilities rather than the
+probabilities themselves, giving a closed-form uncertainty in one forward
+pass~\cite{sensoy2018evidential}; the idea has been applied to
+guided molecular property prediction with encouraging
+results~\cite{soleimany2021evidential}. Our contribution here is to make that
+estimate task-wise and mask-aware so it survives the sparsity described above,
+and then to evaluate it the way a screening operator would: by measuring how
+much risk falls when the most uncertain predictions are abstained upon.
+
+\subsection{Predictions a chemist cannot act on}
+
+A probability of $0.87$ for hepatotoxicity tells a medicinal chemist that
+something is wrong but not what to change. Post-hoc explainers such as
+GNNExplainer can attribute a prediction to a subgraph after the fact by
+optimising a mask~\cite{ying2019gnnexplainer}, but the explanation is a
+separate optimisation problem solved per molecule, and nothing ties it to the
+accumulated structural knowledge of toxicology: the catalogues of toxicophores
+derived from mutagenicity data~\cite{kazius2005derivation} and the filters
+assembled for screening libraries~\cite{brenk2008lessons}. We take the
+opposite approach and make attribution intrinsic. Pooling itself is performed
+by attention from a small set of learnable prototype queries, so the
+attribution map is produced by the same forward pass that produces the
+prediction, and the prototypes can be audited after training by measuring how
+much of their attention mass falls on recognised alerts.
+
+\subsection{Contributions}
+
+This paper makes the following contributions.
+
+\begin{enumerate}
+\item We propose \textbf{ToxGuard-GNN}, a multi-task architecture for
+molecular toxicity and drug-safety prediction combining an edge-featured graph
+isomorphism encoder, a Toxicophore Attention Readout, a Cross-Task Gated
+Fusion module and per-endpoint evidential heads. To our knowledge this is the
+first model to couple prototype-based intrinsic substructure attribution with
+mask-aware evidential uncertainty in a single multi-task toxicity predictor.
+
+\item We derive a \textbf{masked, class-weighted evidential objective} for
+multi-task binary endpoints with missing labels, in which the Bayes risk of
+the Brier score under a Beta posterior is combined with an annealed
+divergence penalty applied only to misleading evidence, and per-task positive
+weights correct the severe active/inactive imbalance.
+
+\item We formulate \textbf{Cross-Task Gated Fusion}, in which a learned
+embedding per endpoint attends over the prototype set through a sigmoid gate,
+providing a concrete mechanism for selective rather than indiscriminate
+parameter sharing across correlated assays.
+
+\item We define an \textbf{alert-enrichment metric} that quantifies, without
+any human annotation of individual molecules, how much attention mass each
+learned prototype places on atoms belonging to curated toxicophore SMARTS
+patterns, turning interpretability from a qualitative figure into a reported
+number.
+
+\item We provide a \textbf{complete and reproducible evaluation protocol}
+spanning three public datasets, seven baselines, four ablations, scaffold and
+random splits, multiple seeds, paired-bootstrap significance testing,
+calibration measurement and a coverage--risk analysis of selective
+prediction. The full implementation, including checkpoint-and-resume support
+for time-limited compute sessions, is released to support replication.
+\end{enumerate}
+
+\subsection{Organisation}
+
+Section~\ref{sec:related} reviews prior work on molecular representation
+learning, multi-task toxicity modelling, uncertainty quantification and
+interpretability, and states explicitly which datasets each prior method was
+evaluated on so that the comparison in this paper is unambiguous.
+Section~\ref{sec:methods} describes the datasets, the featurisation, the
+splitting protocol and the proposed architecture, together with the training
+objective. Section~\ref{sec:setup} gives the experimental setup, including
+hyperparameters, baselines, metrics and hardware.
+Section~\ref{sec:results} reports the results and discusses them, covering
+the main comparison, per-endpoint behaviour, the ablation, calibration,
+selective prediction, attribution and computational cost.
+Section~\ref{sec:clinical} discusses clinical and translational implications,
+including how an abstention-aware screening cascade would be operated and what
+the limitations imply for regulatory use. Section~\ref{sec:conclusion}
+concludes and identifies directions for future work.

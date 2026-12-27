@@ -1,0 +1,42 @@
+{
+  "alert_enrichment": {
+    "n_molecules_with_alerts": 71,
+    "per_alert_mean_enrichment": {
+      "aldehyde": 1.1304388828575611,
+      "alkyl_halide": 0.4921943433582783,
+      "anilide": 1.5390447716539104,
+      "aromatic_amine": 0.61600586399436,
+      "aromatic_nitro": 2.0312206109187434,
+      "beta_lactam": 2.750367632508278,
+      "epoxide": 1.623901410959661,
+      "hydrazine": 1.5540707412486274,
+      "michael_acceptor": 1.0376715080014296,
+      "nitroaromatic": 2.0312206109187434,
+      "nitroso": 0.4188816212117672,
+      "phenol": 0.7515226659597829,
+      "polyhalogenated_ring": 0.4862464591860771,
+      "thiocarbonyl": 0.547965407371521
+    },
+    "per_prototype_mean_enrichment": {
+      "0": 1.3819204857668925,
+      "1": 1.3301262088196795,
+      "2": 1.3473031147546375,
+      "3": 1.0535468959931247,
+      "4": 1.0080367229955713,
+      "5": 1.343533548420852,
+      "6": 1.3284956198377706,
+      "7": 1.3261840205217146
+    },
+    "overall_mean_enrichment": 1.2648933271387803
+  },
+  "prototype_labels": {
+    "0": "beta_lactam (enrichment 2.99)",
+    "1": "beta_lactam (enrichment 3.02)",
+    "2": "beta_lactam (enrichment 2.92)",
+    "3": "beta_lactam (enrichment 2.01)",
+    "4": "beta_lactam (enrichment 1.91)",
+    "5": "beta_lactam (enrichment 3.07)",
+    "6": "beta_lactam (enrichment 3.03)",
+    "7": "beta_lactam (enrichment 3.05)"
+  }
+}

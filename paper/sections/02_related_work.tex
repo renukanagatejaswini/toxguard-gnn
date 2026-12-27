@@ -1,0 +1,183 @@
+\section{Related Work}
+\label{sec:related}
+
+We organise prior work into five strands: descriptor-based toxicity
+prediction, learned molecular representations, multi-task formulations for
+sparse toxicity panels, uncertainty quantification for molecular property
+prediction, and interpretability. For each method we state the datasets on
+which it was evaluated, because a claim of improvement is meaningless unless
+the evaluation corpus and the split protocol are matched;
+Table~\ref{tab:existing_datasets} consolidates this information and
+Section~\ref{sec:methods} states the corresponding choices for the proposed
+model.
+
+\subsection{Descriptor-Based Toxicity Prediction}
+
+Classical quantitative structure--activity relationship modelling encodes a
+molecule as a fixed-length vector and fits a conventional learner on top.
+Extended-connectivity fingerprints enumerate circular atom environments up to
+a given radius and hash them into a bit vector~\cite{rogers2010extended};
+paired with a random forest~\cite{breiman2001random} or a support vector
+machine, they remain a baseline that newer methods do not always beat,
+particularly on small endpoints. The decisive early demonstration that deep
+learning could do better came from the Tox21 Data Challenge, where the DeepTox
+pipeline combined a large set of chemical descriptors with multi-task deep
+networks and led the challenge across the nuclear-receptor and
+stress-response panels~\cite{mayr2016deeptox}. Structural-alert systems form a
+complementary, knowledge-driven tradition: toxicophores derived by mining
+mutagenicity data~\cite{kazius2005derivation} and filters assembled to remove
+problematic chemistry from screening libraries~\cite{brenk2008lessons} encode
+expert knowledge as substructure patterns. These catalogues are highly
+interpretable but inflexible, since a pattern either matches or does not and
+cannot weigh context. Part of the motivation for the present work is to
+reconcile the two traditions by letting a learned model be \emph{audited}
+against such catalogues rather than replaced by them.
+
+\subsection{Learned Molecular Representations}
+
+Learned representations replaced the fixed hash with a differentiable
+analogue whose parameters are trained for the target property, and the field
+converged on the graph neural network formulation shortly afterwards. Graph convolutional networks apply a localised spectral filter
+over the adjacency structure~\cite{kipf2017semi}; graph attention networks
+learn neighbour weights instead of fixing them by
+degree~\cite{velickovic2018graph}; the message-passing neural network
+framework unified these variants and introduced edge-conditioned message
+functions with a set-to-set readout, evaluated on quantum-chemical
+targets~\cite{gilmer2017neural}. The expressivity of such architectures was
+characterised by relating them to the Weisfeiler--Lehman test, yielding the
+graph isomorphism network and its sum aggregation~\cite{xu2019powerful}, which
+is the component we adopt and extend with bond features. Within
+cheminformatics specifically, directed message passing over bonds rather than
+atoms improved property prediction across a broad benchmark
+suite~\cite{yang2019analyzing}, and AttentiveFP introduced a graph attention
+mechanism with a gated recurrent readout designed for molecular
+representation, reporting results on the MoleculeNet
+panels~\cite{xiong2020pushing}. A separate direction exploits large unlabelled
+corpora, for instance transformer-style self-supervised pre-training on
+roughly ten million molecules~\cite{rong2020self}. Pre-training is orthogonal to our
+contribution: ToxGuard-GNN is trained from scratch in this paper, and
+initialising its encoder from any of these checkpoints is a natural extension
+that we leave to future work. The readout we propose is related to the set
+transformer, which showed that a small number of learnable seed vectors
+attending over a set is an expressive and permutation-invariant pooling
+operator~\cite{lee2019set}; we specialise that idea to molecules by
+interpreting the seeds as toxicophore prototypes and auditing them against
+chemical alerts.
+
+\subsection{Multi-Task Models for Sparse Toxicity Panels}
+
+The observation that related assays should be learned jointly predates deep
+learning, and massively multi-task networks
+established empirically that sharing across hundreds of biological endpoints
+improves accuracy on the sparse ones~\cite{ramsundar2015massively}. The
+standard architecture remains a shared trunk with per-task output layers, and
+its weakness is well documented: endpoints with abundant labels dominate the
+shared gradients, so transfer can be negative for precisely the endpoints that
+need help. Recent toxicity-specific work continues to grapple with this.
+Knowledge-graph features have been fused with graph neural network encoders to
+inject relational biological context, evaluated on Tox21 across six graph
+architectures~\cite{xie2025graph}, but the question of how sharing should be
+modulated across endpoints of unequal size remains largely unaddressed. Our
+Cross-Task Gated Fusion module targets this gap directly by giving each
+endpoint a learned query and a multiplicative gate over a structured set of
+prototype representations, so sharing is modulated per endpoint rather than
+imposed uniformly.
+
+\subsection{Uncertainty Quantification}
+
+Neural networks are poorly calibrated by default, and the miscalibration grows
+with capacity~\cite{guo2017calibration}. Two sampling-based remedies dominate
+practice: Monte Carlo dropout, which interprets dropout at inference as
+approximate variational inference, and deep ensembles, which train several
+independent models and aggregate their
+predictions~\cite{lakshminarayanan2017simple}. Both have been assessed for
+molecular property prediction, where ensembles generally give the most
+reliable estimates at proportionally higher cost~\cite{hirschfeld2020uncertainty}.
+Evidential learning avoids the sampling entirely by having the network output
+the parameters of a higher-order distribution, so that both the predictive
+probability and its epistemic uncertainty follow in closed
+form~\cite{sensoy2018evidential}, and applied to molecular property
+prediction and guided discovery, where the uncertainty was shown to be useful
+for prioritising experiments~\cite{soleimany2021evidential}. The present work
+differs in three respects: the evidential head is instantiated per endpoint
+within a multi-task model rather than for a single property; the objective is
+masked so unobserved labels contribute no evidence; and the uncertainty is
+evaluated operationally through a coverage--risk curve rather than only by a
+correlation with error.
+
+\subsection{Interpretability}
+
+Post-hoc explanation methods for graph models identify an influential subgraph
+after training, typically by optimising a soft mask over edges and features
+per instance~\cite{ying2019gnnexplainer}. This is flexible but detached from
+the prediction pathway, costly when applied across a large library, and
+unanchored to toxicological knowledge. Attention-based architectures expose
+weights that are sometimes read as explanations~\cite{xiong2020pushing,
+velickovic2018graph}, though attention over immediate neighbourhoods is a weak
+proxy for fragment-level reasoning because the weights describe information
+flow between adjacent atoms rather than the salience of a chemical motif. By
+moving the attention to the readout, where a small number of prototypes
+compete for mass over all atoms of the molecule simultaneously, we obtain maps
+at the scale at which toxicophores are defined, and we can therefore score
+them quantitatively against the alert catalogues described
+above~\cite{kazius2005derivation, brenk2008lessons}.
+
+\subsection{Datasets Used by Prior Work and by This Paper}
+
+Table~\ref{tab:existing_datasets} lists, for each representative method, the
+datasets on which it was reported, together with the split protocol. Two
+observations motivate our experimental design. First, the MoleculeNet
+panels~\cite{wu2018moleculenet} are the common currency of the field, which is
+why we adopt Tox21, ClinTox and SIDER rather than a private corpus: the
+numbers are directly comparable to a large published literature. Second,
+reported results are frequently not comparable across papers because the split
+protocol differs, and random splits are substantially more optimistic than
+scaffold splits since analogues of test compounds appear in training. We
+therefore report scaffold splits as the primary protocol, retrain every
+baseline ourselves under an identical pipeline rather than quoting published
+numbers, and report random splits only as a secondary reference point.
+
+\begin{table*}[!t]
+\centering
+\caption{Datasets and split protocols used by representative existing methods,
+and by the proposed model. Scaffold splits (Bemis--Murcko) place each
+molecular framework entirely within one partition and are therefore
+substantially harder than random splits.}
+\label{tab:existing_datasets}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{3.0cm}p{1.6cm}p{5.6cm}p{2.0cm}p{2.6cm}}
+\hline
+\textbf{Method} & \textbf{Year} & \textbf{Datasets reported} & \textbf{Split} & \textbf{Uncertainty / attribution} \\
+\hline
+ECFP4 + RF~\cite{rogers2010extended, breiman2001random} & 2001--2010 & Endpoint-specific; used as the standard baseline on Tox21, ClinTox, SIDER & Varies & None / bit importance \\
+DeepTox~\cite{mayr2016deeptox} & 2016 & Tox21 Data Challenge (12 nuclear-receptor and stress-response assays) & Challenge split & None / descriptor weights \\
+Massively multi-task~\cite{ramsundar2015massively} & 2015 & PCBA, MUV, Tox21, DUD-E ($\sim$200 assays) & Random & None / none \\
+GCN~\cite{kipf2017semi} & 2017 & Citation networks (not molecular; adopted later as a molecular baseline) & Transductive & None / none \\
+MPNN~\cite{gilmer2017neural} & 2017 & QM9 (13 quantum-chemical targets) & Random & None / none \\
+GIN~\cite{xu2019powerful} & 2019 & Graph classification benchmarks (bioinformatics and social) & 10-fold CV & None / none \\
+Chemprop (D-MPNN)~\cite{yang2019analyzing} & 2019 & 19 public and 16 proprietary sets, incl. Tox21, ClinTox, SIDER, ToxCast & Scaffold + random & None / none \\
+AttentiveFP~\cite{xiong2020pushing} & 2020 & MoleculeNet incl. Tox21, ClinTox, SIDER, BBBP, ESOL & Random (3-fold) & None / neighbour attention \\
+GROVER~\cite{rong2020self} & 2020 & 11 MoleculeNet sets incl. Tox21, ClinTox, SIDER, BBBP & Scaffold & None / none \\
+Chemprop + evidential~\cite{soleimany2021evidential} & 2021 & QM9, Delaney, Lipophilicity, antibiotic screening & Random & Evidential / none \\
+UQ benchmark~\cite{hirschfeld2020uncertainty} & 2020 & QM9, Delaney, Lipophilicity, PDBbind, EGFR & Random + scaffold & Ensembles, MC dropout / none \\
+GNNExplainer~\cite{ying2019gnnexplainer} & 2019 & Synthetic motifs, MUTAG, Reddit & Random & None / post-hoc subgraph \\
+ToxKG + GNN~\cite{xie2025graph} & 2025 & Tox21 with a toxicological knowledge graph & Random & None / knowledge-graph relations \\
+\hline
+\textbf{ToxGuard-GNN (proposed)} & \textbf{2026} & \textbf{Tox21 (7{,}831 $\times$ 12), ClinTox (1{,}478 $\times$ 2), SIDER (1{,}427 $\times$ 27); ToxCast and BBBP supported by the released code} & \textbf{Scaffold (primary), random (secondary), 3 seeds} & \textbf{Evidential, single pass / intrinsic prototype attention scored against toxicophore SMARTS} \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Positioning}
+
+Summarising, the architectural ingredients we build on are individually
+established: sum-aggregation message passing with edge
+features~\cite{xu2019powerful, gilmer2017neural}, seed-query attention
+pooling~\cite{lee2019set}, multi-task sharing~\cite{ramsundar2015massively},
+and evidential uncertainty~\cite{sensoy2018evidential}. The contribution is
+their combination into a model in which the pooled representation is
+\emph{structured} as a set of chemically auditable prototypes, each endpoint
+\emph{selects} among those prototypes through a learned gate, and every
+prediction carries a \emph{single-pass} epistemic uncertainty computed under
+missing labels. No prior method in Table~\ref{tab:existing_datasets} provides
+all three, and Section~\ref{sec:results} quantifies what each adds.

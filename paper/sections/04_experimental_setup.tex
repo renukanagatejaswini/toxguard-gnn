@@ -1,0 +1,187 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Implementation and Hardware}
+
+The model is implemented in PyTorch with PyTorch Geometric for the
+message-passing primitives, and RDKit for parsing, featurisation, scaffold
+extraction and substructure matching. All experiments run on a single GPU; the
+configuration used here is a 16\,GB NVIDIA P100 in a Kaggle notebook session,
+which is deliberately modest so that the results can be reproduced without
+institutional compute. Because such sessions carry a wall-clock limit shorter
+than the full experimental grid, the training driver checkpoints optimiser and
+model state every epoch and resumes exactly, including the learning-rate
+schedule, which is a stateless function of the global step. Mixed precision is
+not used, so that the evidence terms in \eqref{eq:evidence} are accumulated in
+full precision.
+
+\subsection{Protocol}
+
+Every model in the comparison is trained by the same driver, on the same
+featurised tensors, with the same split, the same optimiser family, the same
+schedule, the same early-stopping rule and the same masked weighted objective,
+differing only in architecture and, for the proposed model, in the evidential
+loss. Published numbers are not quoted for any baseline; everything is
+retrained here. This is more expensive than citing the literature but it is
+the only way to attribute a difference to the architecture rather than to an
+undocumented difference in preprocessing or splitting.
+
+The primary protocol is a balanced Bemis--Murcko scaffold split in
+$80\!:\!10\!:\!10$ proportion (Section~\ref{sec:split}), repeated over seeds
+$\{0,1,2\}$, with mean and standard deviation reported. The validation
+partition is used for three purposes and nothing else: model selection by
+macro ROC-AUC, early stopping, and tuning the per-endpoint decision thresholds
+used by the threshold-dependent metrics. The test partition is touched once
+per run, after the best validation checkpoint has been restored. Random splits
+are reported separately as a secondary reference point.
+
+\subsection{Hyperparameters}
+
+Table~\ref{tab:hyperparams} lists the configuration. The encoder width and
+depth were chosen to match the capacity of the strongest graph baselines
+rather than tuned for advantage, so that the parameter counts in
+Table~\ref{tab:cost} are comparable. The two settings specific to the
+proposed model, the number of prototypes $K$ and the divergence weight
+$\lambda$, were selected on validation data only, and
+Section~\ref{sec:results} reports the sensitivity to both.
+
+\begin{table}[!t]
+\centering
+\caption{Hyperparameters. Values marked ``tuned'' were selected on the
+validation partition; all others are fixed a priori and shared across every
+model in the comparison.}
+\label{tab:hyperparams}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{p{3.3cm}p{2.2cm}p{1.7cm}}
+\hline
+\textbf{Setting} & \textbf{Value} & \textbf{Note} \\
+\hline
+Message-passing layers $L$ & $5$ & shared \\
+Hidden width $d_h$ & $300$ & shared \\
+Readout width $d$ & $256$ & \\
+Prototypes $K$ & $8$ & tuned, $\{4,8,16\}$ \\
+Attention heads $h$ & $4$ & \\
+Task embedding $d_\tau$ & $64$ & \\
+Head width & $128$ & \\
+Dropout & $0.1$ & shared \\
+Divergence weight $\lambda$ & $0.1$ & tuned, $\{0.01,0.1,1.0\}$ \\
+Anneal epochs $E_a$ & $20$ & \\
+Optimiser & AdamW & shared \\
+Base learning rate $\eta_0$ & $1\times10^{-3}$ & shared \\
+Weight decay & $1\times10^{-5}$ & shared \\
+Warmup steps & $100$ & shared \\
+LR schedule & cosine, stateless & shared \\
+Gradient-norm clip & $5.0$ & shared \\
+Batch size & $128$ & shared \\
+Max epochs & $100$ & shared \\
+Early-stopping patience & $20$ epochs & shared \\
+Positive weight $\pi_t$ & $n^-_t/n^+_t$, clipped $[0.5, 20]$ & shared \\
+Seeds & $\{0, 1, 2\}$ & \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Baselines}
+
+Seven baselines are used, spanning both families in common use.
+
+\emph{Fingerprint baselines.} ECFP4 (Morgan, radius $2$, $2048$
+bits)~\cite{rogers2010extended} concatenated with twelve interpretable
+physicochemical descriptors, fitted per endpoint with (i) a random forest of
+$500$ trees with balanced class weights~\cite{breiman2001random}, and (ii) an
+RBF-kernel support vector machine with balanced class weights and probability
+calibration. Each endpoint's classifier sees only that endpoint's observed
+labels, which is the standard single-task treatment and serves as the control
+for whether multi-task sharing helps at all.
+
+\emph{Graph baselines.} GCN~\cite{kipf2017semi},
+GAT~\cite{velickovic2018graph} with four heads, GIN~\cite{xu2019powerful} with
+learnable $\epsilon$, an MPNN~\cite{gilmer2017neural} with edge-conditioned
+\textsc{NNConv} message functions and a GRU state update, and
+AttentiveFP~\cite{xiong2020pushing} as implemented in PyTorch Geometric. All
+five use mean pooling and a shared trunk with per-endpoint output units, which
+is the architecture the proposed readout and fusion modules are intended to
+improve upon. GCN, GAT and GIN consume atom features only, as in their
+original formulations; the MPNN and AttentiveFP additionally consume bond
+features, as does the proposed model, so the comparison separates the benefit
+of edge features from the benefit of the new modules.
+
+\subsection{Ablations}
+
+Four ablations isolate the contributions:
+\begin{itemize}
+\item \textbf{A1 (no TAR)} replaces the Toxicophore Attention Readout with
+mean pooling followed by a linear projection, retaining fusion and evidential
+heads. This measures the value of structured, attributable pooling, and the
+ablated model has no attribution output at all.
+\item \textbf{A2 (no CTGF)} removes Cross-Task Gated Fusion, averaging the
+prototypes into one vector shared by every endpoint. This measures the value
+of selective sharing.
+\item \textbf{A3 (no evidence)} replaces the evidential heads with
+conventional sigmoid heads trained by masked weighted cross-entropy. This
+measures what the evidential formulation costs or gains in pure
+discrimination, and removes the uncertainty output.
+\item \textbf{A4 (encoder only)} removes all three, leaving the edge-featured
+encoder with mean pooling and a shared trunk. This is the natural internal
+reference point: the difference between A4 and the full model is the total
+contribution of this paper's architecture, and the difference between A4 and
+GIN is the contribution of edge features alone.
+\end{itemize}
+
+\subsection{Metrics}
+
+Discrimination is measured by ROC-AUC and by PRC-AUC, both computed per
+endpoint over observed labels only and then macro-averaged, which is the
+MoleculeNet convention~\cite{wu2018moleculenet}. PRC-AUC is reported alongside
+ROC-AUC because with active rates of a few percent the precision--recall curve
+is considerably more sensitive to the errors that matter operationally: a
+model can post a respectable ROC-AUC while its top-ranked predictions are
+mostly false positives. Endpoints in which the observed labels of a partition
+are of a single class are excluded from the average for that partition, and
+the exclusions are reported.
+
+Threshold-dependent behaviour is summarised by balanced accuracy and Matthews
+correlation coefficient at per-endpoint thresholds tuned on validation data.
+Both are chosen in preference to raw accuracy, which is uninformative at these
+class ratios.
+
+Calibration is measured by expected calibration error with $15$ equal-width
+bins, macro-averaged over endpoints, and by the Brier score. The usefulness of
+the uncertainty is assessed by a coverage--risk analysis: predictions are
+ranked by $\hat{u}$, the most uncertain fraction is abstained upon at coverage
+levels $\{1.0, 0.9, 0.8, 0.7, 0.6, 0.5\}$, and risk, defined as
+$1 - \text{ROC-AUC}$ on the retained predictions, is recorded. A model whose
+uncertainty is informative shows monotonically falling risk; a model whose
+uncertainty is noise shows a flat curve. The curve is summarised by its area
+(AURC), lower being better. This is the operationally relevant test, because
+it directly answers the question a screening operator asks: if I send the
+model's least confident $20\%$ to an assay, how much does the reliability of
+the rest improve?
+
+Statistical significance is assessed by a paired bootstrap over molecules with
+$2000$ resamples. Molecules rather than label entries are resampled, so the
+dependence between endpoints of the same compound is preserved, and both
+models are always scored on the same resample. We report the observed
+difference in macro ROC-AUC, a $95\%$ percentile interval and a two-sided
+$p$-value.
+
+Interpretability is measured by the alert-enrichment metric of
+Section~\ref{sec:alertmetric} over the full test partition, together with the
+induced labelling of prototypes by their highest-enrichment alert.
+
+Computational cost is reported as trainable parameter count, training time per
+epoch, and inference throughput in molecules per second, the last being the
+figure that determines whether a model can be applied to a screening library.
+
+\subsection{Reproducibility}
+
+The released implementation contains the data pipeline, the proposed model,
+all baselines, the losses, the metrics, the attribution analysis and a single
+orchestration script that reproduces every table. Datasets are downloaded
+programmatically from their public mirrors, so no manual data preparation is
+required. Seeds are fixed for the split, for parameter initialisation and for
+the bootstrap. An offline smoke test validates tensor shapes, loss finiteness,
+gradient flow, metric correctness against reference implementations and the
+attribution pipeline without requiring a dataset download, so that the
+environment can be verified before a long job is committed.

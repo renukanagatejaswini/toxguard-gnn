@@ -1,0 +1,188 @@
+{
+  "roc_auc": 0.9318608493486901,
+  "prc_auc": 0.7152960535964922,
+  "ece": 0.20875060720671273,
+  "brier": 0.11753691200356511,
+  "per_task_roc_auc": {
+    "FDA_APPROVED": 0.9160798122065728,
+    "CT_TOX": 0.9476418864908074
+  },
+  "per_task_prc_auc": {
+    "FDA_APPROVED": 0.9963362821325616,
+    "CT_TOX": 0.43425582506042276
+  },
+  "n_molecules": 148,
+  "n_observed_labels": 296,
+  "balanced_accuracy": 0.8449310973756207,
+  "mcc": 0.31686785401575124,
+  "run": "gcn_full_clintox_s0",
+  "model": "gcn",
+  "ablation": "full",
+  "dataset": "clintox",
+  "split": "scaffold",
+  "seed": 0,
+  "n_parameters": 518786,
+  "best_val_roc_auc": 0.8757018919877174,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.7994282424449921,
+      "val_roc_auc": 0.5540435484080826
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.7514473617076873,
+      "val_roc_auc": 0.5070587666055142
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6664223790168762,
+      "val_roc_auc": 0.5566896964492498
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.596341821551323,
+      "val_roc_auc": 0.7170747093628427
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5125592857599258,
+      "val_roc_auc": 0.8017808234773671
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.42527168095111845,
+      "val_roc_auc": 0.8757018919877174
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3590291738510132,
+      "val_roc_auc": 0.8434071351666081
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3794474720954895,
+      "val_roc_auc": 0.8541534521904316
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.3849500507116318,
+      "val_roc_auc": 0.8635083865165177
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.43566461503505705,
+      "val_roc_auc": 0.855032316509882
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.38784884512424467,
+      "val_roc_auc": 0.8338743136604343
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.3698930561542511,
+      "val_roc_auc": 0.8533119950037082
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.29995495527982713,
+      "val_roc_auc": 0.84472085740401
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.2944174513220787,
+      "val_roc_auc": 0.8590688307506147
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.2783392399549484,
+      "val_roc_auc": 0.8312715700912083
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.22587162107229233,
+      "val_roc_auc": 0.7956363969775038
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.21361033692955972,
+      "val_roc_auc": 0.8025925989174701
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.22895304411649703,
+      "val_roc_auc": 0.8521253350377975
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.20910294800996782,
+      "val_roc_auc": 0.8097266880375242
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.2556529700756073,
+      "val_roc_auc": 0.8200134462378184
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.2479568362236023,
+      "val_roc_auc": 0.825195655568133
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.21281514167785645,
+      "val_roc_auc": 0.8346656574872816
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.19333380609750747,
+      "val_roc_auc": 0.7637031069063326
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.2178374633193016,
+      "val_roc_auc": 0.8257194570761284
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.17854703813791276,
+      "val_roc_auc": 0.8203833499225835
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.1704280599951744,
+      "val_roc_auc": 0.8558018056260328
+    }
+  ],
+  "config": {
+    "model": "gcn",
+    "ablation": "full",
+    "dataset": "clintox",
+    "split": "scaffold",
+    "max_tasks": null,
+    "epochs": 100,
+    "batch_size": 128,
+    "lr": 0.001,
+    "weight_decay": 1e-05,
+    "warmup_steps": 100,
+    "grad_clip": 5.0,
+    "patience": 20,
+    "hidden": 300,
+    "num_layers": 5,
+    "readout_dim": 256,
+    "num_prototypes": 8,
+    "heads": 4,
+    "dropout": 0.1,
+    "lambda_kl": 0.1,
+    "anneal_epochs": 20,
+    "class_weight": true,
+    "seed": 0,
+    "data_root": "data",
+    "ckpt_dir": "checkpoints",
+    "results_dir": "results",
+    "run_name": null,
+    "resume": true,
+    "num_workers": 2
+  }
+}

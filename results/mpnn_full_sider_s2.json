@@ -1,0 +1,458 @@
+{
+  "roc_auc": 0.5746605724823032,
+  "prc_auc": 0.6110769169151195,
+  "ece": 0.16847076734102528,
+  "brier": 0.20288502869826283,
+  "per_task_roc_auc": {
+    "Hepatobiliary disorders": 0.5633885102239533,
+    "Metabolism and nutrition disorders": 0.5880272796160646,
+    "Product issues": 0.3274647887323944,
+    "Eye disorders": 0.6222222222222222,
+    "Investigations": 0.5521609538002981,
+    "Musculoskeletal and connective tissue disorders": 0.5418803418803418,
+    "Gastrointestinal disorders": 0.5753731343283582,
+    "Social circumstances": 0.5951250395694839,
+    "Immune system disorders": 0.5382173382173382,
+    "Reproductive system and breast disorders": 0.6106502025853753,
+    "Neoplasms benign, malignant and unspecified (incl cysts and polyps)": 0.6591970121381886,
+    "General disorders and administration site conditions": 0.64599609375,
+    "Endocrine disorders": 0.6132404181184669,
+    "Surgical and medical procedures": 0.5338947368421053,
+    "Vascular disorders": 0.5347309926749179,
+    "Blood and lymphatic system disorders": 0.7252435064935066,
+    "Skin and subcutaneous tissue disorders": 0.442241968557758,
+    "Congenital, familial and genetic disorders": 0.5119225037257824,
+    "Infections and infestations": 0.5954409394427815,
+    "Respiratory, thoracic and mediastinal disorders": 0.6412698412698412,
+    "Psychiatric disorders": 0.5889355742296919,
+    "Renal and urinary disorders": 0.6106995884773662,
+    "Pregnancy, puerperium and perinatal conditions": 0.7069864442127216,
+    "Ear and labyrinth disorders": 0.5602175602175603,
+    "Cardiac disorders": 0.5522119341563786,
+    "Nervous system disorders": 0.5298507462686568,
+    "Injury, poisoning and procedural complications": 0.5492457852706301
+  },
+  "per_task_prc_auc": {
+    "Hepatobiliary disorders": 0.5647928407412783,
+    "Metabolism and nutrition disorders": 0.7917838865606224,
+    "Product issues": 0.015364167995746945,
+    "Eye disorders": 0.6638538930886602,
+    "Investigations": 0.8851109440425045,
+    "Musculoskeletal and connective tissue disorders": 0.7494017550576819,
+    "Gastrointestinal disorders": 0.9445823927576784,
+    "Social circumstances": 0.22418729484433966,
+    "Immune system disorders": 0.7569289247224807,
+    "Reproductive system and breast disorders": 0.607992778852758,
+    "Neoplasms benign, malignant and unspecified (incl cysts and polyps)": 0.43457718727689587,
+    "General disorders and administration site conditions": 0.911759767442385,
+    "Endocrine disorders": 0.20117003598002486,
+    "Surgical and medical procedures": 0.15174100406420887,
+    "Vascular disorders": 0.7689483089218379,
+    "Blood and lymphatic system disorders": 0.7652012467129207,
+    "Skin and subcutaneous tissue disorders": 0.895242249356798,
+    "Congenital, familial and genetic disorders": 0.16491006243914805,
+    "Infections and infestations": 0.747507263450956,
+    "Respiratory, thoracic and mediastinal disorders": 0.7886726092800715,
+    "Psychiatric disorders": 0.7611924870256987,
+    "Renal and urinary disorders": 0.7181071370866621,
+    "Pregnancy, puerperium and perinatal conditions": 0.0949315597290889,
+    "Ear and labyrinth disorders": 0.49438338486954436,
+    "Cardiac disorders": 0.7698244338011149,
+    "Nervous system disorders": 0.9370236694600764,
+    "Injury, poisoning and procedural complications": 0.6898854711470386
+  },
+  "n_molecules": 144,
+  "n_observed_labels": 3888,
+  "balanced_accuracy": 0.5574621249081445,
+  "mcc": 0.11161549621167229,
+  "run": "mpnn_full_sider_s2",
+  "model": "mpnn",
+  "ablation": "full",
+  "dataset": "sider",
+  "split": "scaffold",
+  "seed": 2,
+  "n_parameters": 6550571,
+  "best_val_roc_auc": 0.6090294104390277,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6349654479159249,
+      "val_roc_auc": 0.5053177520409103
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6154321730136871,
+      "val_roc_auc": 0.4886554642442316
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6119213634067111,
+      "val_roc_auc": 0.488023302131885
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6079975283808179,
+      "val_roc_auc": 0.48919829362156514
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6029281500313017,
+      "val_roc_auc": 0.476462159289029
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6007247947984271,
+      "val_roc_auc": 0.4760482659267722
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5981712341308594,
+      "val_roc_auc": 0.4863532844586691
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5979410608609518,
+      "val_roc_auc": 0.4873043740924234
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5941473825110329,
+      "val_roc_auc": 0.4980772529045502
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.5904305626948675,
+      "val_roc_auc": 0.4887971036743323
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.5918021069632636,
+      "val_roc_auc": 0.5186131395281314
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.5860211435291502,
+      "val_roc_auc": 0.5196725187705901
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.5857591115766101,
+      "val_roc_auc": 0.5379635453627981
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.5839164836539162,
+      "val_roc_auc": 0.5421607843967324
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.5806187722418044,
+      "val_roc_auc": 0.5306024520953246
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.5839402741856046,
+      "val_roc_auc": 0.5371153942522268
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.5814650174644258,
+      "val_roc_auc": 0.5501715922954399
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.578580514424377,
+      "val_roc_auc": 0.53316855739727
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.5729304171270795,
+      "val_roc_auc": 0.5446413833816154
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.5744613111019135,
+      "val_roc_auc": 0.5441719358600349
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.5719566295544306,
+      "val_roc_auc": 0.5497072445217813
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.5659955971770816,
+      "val_roc_auc": 0.5366077398015242
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.5629134964611795,
+      "val_roc_auc": 0.5417816202588074
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.5599348155988587,
+      "val_roc_auc": 0.5609013935700827
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.5575272788604101,
+      "val_roc_auc": 0.5408037323033869
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.5557291722959943,
+      "val_roc_auc": 0.5530640086805965
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.5525874975654814,
+      "val_roc_auc": 0.5579083330025937
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.5482078832056787,
+      "val_roc_auc": 0.5641975293032228
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.5477810386154387,
+      "val_roc_auc": 0.555305208607816
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.5402950652771525,
+      "val_roc_auc": 0.5574610562101469
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.5405765357944701,
+      "val_roc_auc": 0.5565917712660191
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.5347302448418405,
+      "val_roc_auc": 0.5488173636571396
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.5294060044818454,
+      "val_roc_auc": 0.5731516282328875
+    },
+    {
+      "epoch": 33,
+      "train_loss": 0.5269374019569821,
+      "val_roc_auc": 0.5609190999770278
+    },
+    {
+      "epoch": 34,
+      "train_loss": 0.5243097129795287,
+      "val_roc_auc": 0.5713930036078314
+    },
+    {
+      "epoch": 35,
+      "train_loss": 0.5219314396381378,
+      "val_roc_auc": 0.5781713142903488
+    },
+    {
+      "epoch": 36,
+      "train_loss": 0.5186937409970496,
+      "val_roc_auc": 0.5842721048890455
+    },
+    {
+      "epoch": 37,
+      "train_loss": 0.5131335283319155,
+      "val_roc_auc": 0.5801732270011445
+    },
+    {
+      "epoch": 38,
+      "train_loss": 0.5081701195902295,
+      "val_roc_auc": 0.5839815827890423
+    },
+    {
+      "epoch": 39,
+      "train_loss": 0.5048167672422197,
+      "val_roc_auc": 0.5958479130766642
+    },
+    {
+      "epoch": 40,
+      "train_loss": 0.4986521618233787,
+      "val_roc_auc": 0.5960257662656397
+    },
+    {
+      "epoch": 41,
+      "train_loss": 0.4933557477262285,
+      "val_roc_auc": 0.6006583776422125
+    },
+    {
+      "epoch": 42,
+      "train_loss": 0.4874871340062883,
+      "val_roc_auc": 0.5887645180647462
+    },
+    {
+      "epoch": 43,
+      "train_loss": 0.4852702733543184,
+      "val_roc_auc": 0.6043531381310858
+    },
+    {
+      "epoch": 44,
+      "train_loss": 0.4834296744730737,
+      "val_roc_auc": 0.5900394236657613
+    },
+    {
+      "epoch": 45,
+      "train_loss": 0.4782720026042726,
+      "val_roc_auc": 0.6035749932683208
+    },
+    {
+      "epoch": 46,
+      "train_loss": 0.46994248612059486,
+      "val_roc_auc": 0.60458833526617
+    },
+    {
+      "epoch": 47,
+      "train_loss": 0.4677959374255604,
+      "val_roc_auc": 0.593168455414087
+    },
+    {
+      "epoch": 48,
+      "train_loss": 0.4622313794162538,
+      "val_roc_auc": 0.5898651972553354
+    },
+    {
+      "epoch": 49,
+      "train_loss": 0.45395175864299137,
+      "val_roc_auc": 0.6090294104390277
+    },
+    {
+      "epoch": 50,
+      "train_loss": 0.44722841266128754,
+      "val_roc_auc": 0.6007395443033391
+    },
+    {
+      "epoch": 51,
+      "train_loss": 0.44363146937555736,
+      "val_roc_auc": 0.5958402927547527
+    },
+    {
+      "epoch": 52,
+      "train_loss": 0.43778251359860104,
+      "val_roc_auc": 0.5992537926796795
+    },
+    {
+      "epoch": 53,
+      "train_loss": 0.43009329752789605,
+      "val_roc_auc": 0.6027102472183539
+    },
+    {
+      "epoch": 54,
+      "train_loss": 0.4260883339577251,
+      "val_roc_auc": 0.5948322729288931
+    },
+    {
+      "epoch": 55,
+      "train_loss": 0.42750811245706344,
+      "val_roc_auc": 0.5927465593561574
+    },
+    {
+      "epoch": 56,
+      "train_loss": 0.42174449066321057,
+      "val_roc_auc": 0.5919852926007028
+    },
+    {
+      "epoch": 57,
+      "train_loss": 0.4124375590019756,
+      "val_roc_auc": 0.5922637762792627
+    },
+    {
+      "epoch": 58,
+      "train_loss": 0.4049188883768188,
+      "val_roc_auc": 0.5881154055065523
+    },
+    {
+      "epoch": 59,
+      "train_loss": 0.40011528382698697,
+      "val_roc_auc": 0.5853071947028623
+    },
+    {
+      "epoch": 60,
+      "train_loss": 0.39930307782358593,
+      "val_roc_auc": 0.58598320634367
+    },
+    {
+      "epoch": 61,
+      "train_loss": 0.39271749059359234,
+      "val_roc_auc": 0.58652447543053
+    },
+    {
+      "epoch": 62,
+      "train_loss": 0.38527097387446296,
+      "val_roc_auc": 0.5794901204806826
+    },
+    {
+      "epoch": 63,
+      "train_loss": 0.3825938089026345,
+      "val_roc_auc": 0.5744934158690234
+    },
+    {
+      "epoch": 64,
+      "train_loss": 0.38033996687995064,
+      "val_roc_auc": 0.5597637597203154
+    },
+    {
+      "epoch": 65,
+      "train_loss": 0.37568512393368614,
+      "val_roc_auc": 0.570200425410193
+    },
+    {
+      "epoch": 66,
+      "train_loss": 0.36932892269558376,
+      "val_roc_auc": 0.5690701273345632
+    },
+    {
+      "epoch": 67,
+      "train_loss": 0.36437636944982743,
+      "val_roc_auc": 0.5648495621161939
+    },
+    {
+      "epoch": 68,
+      "train_loss": 0.36116234047545326,
+      "val_roc_auc": 0.5605783581056123
+    },
+    {
+      "epoch": 69,
+      "train_loss": 0.36056724852985805,
+      "val_roc_auc": 0.5690432126748022
+    }
+  ],
+  "config": {
+    "model": "mpnn",
+    "ablation": "full",
+    "dataset": "sider",
+    "split": "scaffold",
+    "max_tasks": null,
+    "epochs": 100,
+    "batch_size": 32,
+    "lr": 0.001,
+    "weight_decay": 1e-05,
+    "warmup_steps": 100,
+    "grad_clip": 5.0,
+    "patience": 20,
+    "hidden": 300,
+    "num_layers": 5,
+    "readout_dim": 256,
+    "num_prototypes": 8,
+    "heads": 4,
+    "dropout": 0.1,
+    "lambda_kl": 0.1,
+    "anneal_epochs": 20,
+    "class_weight": true,
+    "seed": 2,
+    "data_root": "data",
+    "ckpt_dir": "checkpoints",
+    "results_dir": "results",
+    "run_name": null,
+    "resume": true,
+    "num_workers": 2
+  }
+}

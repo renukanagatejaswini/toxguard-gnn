@@ -1,0 +1,22 @@
+{
+  "roc_auc": 0.8410784121830372,
+  "prc_auc": 0.7555767006610953,
+  "ece": 0.07046476547809036,
+  "brier": 0.08439283330778694,
+  "per_task_roc_auc": {
+    "FDA_APPROVED": 0.8163448585541087,
+    "CT_TOX": 0.8658119658119657
+  },
+  "per_task_prc_auc": {
+    "FDA_APPROVED": 0.9573825845366293,
+    "CT_TOX": 0.5537708167855613
+  },
+  "n_molecules": 148,
+  "n_observed_labels": 296,
+  "balanced_accuracy": 0.5416666666666667,
+  "mcc": 0.1932778358712671,
+  "run": "ecfp_rf_clintox_s2",
+  "model": "ecfp_rf",
+  "dataset": "clintox",
+  "seed": 2
+}

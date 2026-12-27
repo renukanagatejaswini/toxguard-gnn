@@ -1,0 +1,408 @@
+\section{Materials and Methodology}
+\label{sec:methods}
+
+\subsection{Problem Formulation}
+
+Let $\mathcal{M}$ denote a molecule, represented as an undirected attributed
+graph $G = (\mathcal{V}, \mathcal{E}, X, E)$ in which $\mathcal{V}$ is the set
+of heavy atoms, $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{V}$ is the
+set of covalent bonds, $X \in \mathbb{R}^{n \times d_a}$ stacks the atom
+descriptors for $n = |\mathcal{V}|$ atoms, and
+$E \in \mathbb{R}^{2m \times d_b}$ stacks the bond descriptors for the $2m$
+directed edges obtained by duplicating each of the $m$ bonds in both
+orientations. Hydrogens are implicit throughout, following standard practice
+for this class of model.
+
+Given $T$ binary toxicity endpoints, each molecule carries a label vector
+$y \in \{0, 1\}^T$ together with an observation mask
+$\mathbf{m} \in \{0,1\}^T$, where $m_t = 0$ indicates that endpoint $t$ was
+never measured for that compound. The learning problem is to estimate
+\begin{equation}
+f_\theta: G \mapsto \big( \hat{p} \in [0,1]^T,\; \hat{u} \in (0,1]^T \big),
+\label{eq:problem}
+\end{equation}
+that is, a predictive probability \emph{and} an epistemic uncertainty for each
+endpoint, trained only on observed entries, such that $\hat{p}$ discriminates
+actives from inactives and $\hat{u}$ identifies the predictions that should
+not be relied upon. Table~\ref{tab:notation} collects the notation.
+
+\begin{table}[!t]
+\centering
+\caption{Notation.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{ll}
+\hline
+\textbf{Symbol} & \textbf{Meaning} \\
+\hline
+$G, \mathcal{V}, \mathcal{E}$ & molecular graph, atoms, bonds \\
+$n, m$ & number of atoms, number of bonds \\
+$d_a, d_b$ & atom and bond feature dimension ($84$, $14$) \\
+$T$ & number of toxicity endpoints \\
+$y_t, m_t$ & label and observation mask for endpoint $t$ \\
+$L$ & number of message-passing layers \\
+$h_v^{(\ell)}$ & embedding of atom $v$ after layer $\ell$ \\
+$H$ & jumping-knowledge atom embedding matrix \\
+$K$ & number of toxicophore prototypes \\
+$q_k$ & prototype query $k$ \\
+$\alpha_{v,k}$ & attention of prototype $k$ on atom $v$ \\
+$P \in \mathbb{R}^{K \times d}$ & prototype-conditioned graph embedding \\
+$w_t$ & task embedding for endpoint $t$ \\
+$g_t$ & gate vector of endpoint $t$ \\
+$z_t$ & endpoint-specific representation \\
+$e_{t,c}$ & evidence for class $c$ of endpoint $t$ \\
+$\alpha_{t,c}$ & Beta parameter, $\alpha_{t,c} = e_{t,c} + 1$ \\
+$S_t$ & Beta strength, $S_t = \alpha_{t,0} + \alpha_{t,1}$ \\
+$\hat{p}_t, \hat{u}_t$ & predicted probability and uncertainty \\
+$\lambda, \kappa$ & KL weight and annealing coefficient \\
+$\pi_t$ & positive class weight for endpoint $t$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Datasets}
+\label{sec:datasets}
+
+All experiments use public, freely redistributable data from the MoleculeNet
+collection~\cite{wu2018moleculenet}, so that every number reported here can be
+reproduced without a licence or a data-use agreement.
+Table~\ref{tab:datasets} summarises the three panels used for the primary
+experiments and the two further panels supported by the released code.
+
+\textbf{Tox21} is the primary benchmark. It derives from the Tox21 Data
+Challenge~\cite{huang2016tox21challenge} and contains $7{,}831$ compounds
+screened against twelve targets: seven nuclear-receptor endpoints (androgen
+receptor in full and ligand-binding-domain form, aryl hydrocarbon receptor,
+aromatase, estrogen receptor in full and ligand-binding-domain form, and
+PPAR-$\gamma$) and five stress-response endpoints (antioxidant response
+element, ATAD5 genotoxicity, heat-shock response element, mitochondrial
+membrane potential, and p53). It is the natural primary dataset for this work
+because the endpoints are mechanistically related, which is what the
+cross-task fusion module is designed to exploit, and because the label matrix
+is both incomplete and strongly imbalanced, which is what the masked weighted
+objective is designed to handle. Table~\ref{tab:tox21_tasks} reports the
+per-endpoint composition.
+
+\textbf{ClinTox} contains $1{,}478$ compounds with two endpoints: whether the
+compound is an FDA-approved drug, and whether it failed clinical trials for
+toxicity reasons~\cite{gayvert2016data}. It is included because it is the
+panel closest to the clinical question of interest, and because its small size
+stresses the uncertainty machinery: a model that cannot express ignorance on
+$1{,}478$ molecules split by scaffold will not be trustworthy at screening
+scale.
+
+\textbf{SIDER} contains $1{,}427$ marketed drugs annotated with adverse drug
+reactions grouped into $27$ MedDRA system-organ
+classes~\cite{kuhn2016sider}. With $27$ correlated endpoints over few
+molecules, it is the most demanding test of selective parameter sharing in our
+suite.
+
+\textbf{ToxCast}~\cite{richard2016toxcast} ($8{,}575$ compounds, $617$ in-vitro
+assay endpoints) and \textbf{BBBP} ($2{,}039$ compounds, blood--brain barrier
+penetration) are supported by the released implementation and are reported in
+the supplementary configuration; ToxCast in particular is an attractive
+stress test for the fusion module because of its endpoint count, but its
+extreme sparsity makes per-endpoint analysis unwieldy within the page budget
+of this paper.
+
+\begin{table*}[!t]
+\centering
+\caption{Datasets. Counts are after removing molecules that RDKit cannot
+parse. ``Density'' is the fraction of the $N \times T$ label matrix that is
+observed; ``active rate'' is the proportion of positives among observed
+entries.}
+\label{tab:datasets}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llrrrrp{5.4cm}}
+\hline
+\textbf{Dataset} & \textbf{Source} & \textbf{Compounds} & \textbf{Endpoints} & \textbf{Density} & \textbf{Active rate} & \textbf{Role in this study} \\
+\hline
+Tox21 & \cite{huang2016tox21challenge, wu2018moleculenet} & $7{,}831$ & $12$ & $\sim$$0.83$ & $\sim$$0.03$--$0.16$ & Primary benchmark; main comparison, ablation, calibration, selective prediction, attribution \\
+ClinTox & \cite{gayvert2016data, wu2018moleculenet} & $1{,}478$ & $2$ & $1.00$ & $\sim$$0.07$ (toxicity failure) & Clinical-outcome transfer; small-data stress test for uncertainty \\
+SIDER & \cite{kuhn2016sider, wu2018moleculenet} & $1{,}427$ & $27$ & $1.00$ & varies by organ class & Many correlated endpoints, few molecules; test of selective sharing \\
+ToxCast & \cite{richard2016toxcast, wu2018moleculenet} & $8{,}575$ & $617$ & sparse & highly variable & Supported by released code; scalability of cross-task fusion \\
+BBBP & \cite{wu2018moleculenet} & $2{,}039$ & $1$ & $1.00$ & $\sim$$0.76$ & Supported by released code; single-task sanity check \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Per-endpoint composition of Tox21 on the full corpus, computed by the
+released code (\texttt{label\_statistics} in \texttt{src/data.py}). The active
+rate column is what motivates per-endpoint positive weighting.}
+\label{tab:tox21_tasks}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Endpoint} & \textbf{Actives} & \textbf{Inactives} & \textbf{Missing} & \textbf{Active \%} \\
+\hline
+NR-AR          & \PH & \PH & \PH & \PH \\
+NR-AR-LBD      & \PH & \PH & \PH & \PH \\
+NR-AhR         & \PH & \PH & \PH & \PH \\
+NR-Aromatase   & \PH & \PH & \PH & \PH \\
+NR-ER          & \PH & \PH & \PH & \PH \\
+NR-ER-LBD      & \PH & \PH & \PH & \PH \\
+NR-PPAR-gamma  & \PH & \PH & \PH & \PH \\
+SR-ARE         & \PH & \PH & \PH & \PH \\
+SR-ATAD5       & \PH & \PH & \PH & \PH \\
+SR-HSE         & \PH & \PH & \PH & \PH \\
+SR-MMP         & \PH & \PH & \PH & \PH \\
+SR-p53         & \PH & \PH & \PH & \PH \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Molecular Featurisation}
+
+Each atom is described by a $d_a = 84$ dimensional vector formed by
+concatenating one-hot encodings of element symbol (over $43$ elements plus an
+``other'' bin), degree, total hydrogen count, implicit valence, formal charge,
+hybridisation and chiral tag, with three continuous or binary channels for
+aromaticity, ring membership and scaled atomic mass. Each bond is described by
+a $d_b = 14$ dimensional vector encoding bond type, stereochemistry,
+conjugation, ring membership, aromaticity and a constant channel. The
+descriptors are deliberately conventional so that the comparison against
+baselines isolates architecture rather than feature engineering; all graph
+models in this paper consume exactly the same tensors.
+
+Molecules consisting of a single heavy atom have no bonds, which would leave
+message passing undefined; such graphs are given one zero-featured self-loop.
+Molecules that RDKit cannot parse are discarded and the count is reported.
+
+\subsection{Scaffold Splitting}
+\label{sec:split}
+
+Random splits systematically overestimate performance on molecular datasets
+because close analogues of test compounds appear in training, and a screening
+model is of interest precisely when it is applied to a new chemical series. We
+therefore use Bemis--Murcko scaffold splits~\cite{bemis1996properties}: every
+molecule is reduced to its framework by stripping side chains, molecules are
+grouped by framework, and whole groups are assigned to training, validation
+and test in $80\!:\!10\!:\!10$ proportion. No framework appears in more than
+one partition. We use the balanced variant, in which large scaffold groups are
+shuffled under a fixed seed before assignment so that the largest groups do
+not all accumulate in the training partition, and we repeat the whole
+experiment over three seeds, reporting mean and standard deviation. Random
+splits are additionally reported as a secondary reference to quantify the gap.
+
+\subsection{Proposed Architecture}
+
+Fig.~\ref{fig:architecture} shows the complete model. It comprises four
+stages, described in turn.
+
+\input{sections/fig_architecture}
+
+\subsubsection{Edge-Featured Graph Isomorphism Encoder}
+
+Sum aggregation is the aggregation of choice for molecular graphs because it
+is injective over multisets and therefore as discriminative as the
+Weisfeiler--Lehman test~\cite{xu2019powerful}, whereas mean and max
+aggregation conflate distinct neighbourhoods. The original formulation
+consumes only node features, however, and in toxicology the bond context
+matters: an aromatic nitro group and an aliphatic nitro group differ in
+mutagenic potential. We therefore project bond features into the message:
+\begin{align}
+h_v^{(0)} &= W_{\text{in}} x_v, \\
+a_v^{(\ell)} &= \sum_{u \in \mathcal{N}(v)} \mathrm{ReLU}\!\left( h_u^{(\ell-1)} + W_e e_{uv} \right), \\
+\tilde{h}_v^{(\ell)} &= \mathrm{MLP}^{(\ell)}\!\left( (1 + \epsilon^{(\ell)}) h_v^{(\ell-1)} + a_v^{(\ell)} \right), \\
+h_v^{(\ell)} &= h_v^{(\ell-1)} + \mathrm{Dropout}\!\left( \mathrm{ReLU}\!\left( \mathrm{BN}\!\left( \tilde{h}_v^{(\ell)} \right) \right) \right),
+\label{eq:encoder}
+\end{align}
+where $\epsilon^{(\ell)}$ is learnable, $\mathrm{BN}$ is batch normalisation
+and the residual connection in the last line stabilises training at $L = 5$
+layers. Each $\mathrm{MLP}^{(\ell)}$ is a two-layer network with hidden width
+$2d_h$.
+
+Different endpoints depend on structure at different scales: a reactive
+electrophile is a one- or two-bond motif, whereas membrane disruption depends
+on global lipophilicity. We therefore concatenate all layer outputs
+(jumping knowledge),
+\begin{equation}
+H = \left[ h^{(1)} \,\|\, h^{(2)} \,\|\, \cdots \,\|\, h^{(L)} \right] \in \mathbb{R}^{n \times L d_h},
+\label{eq:jk}
+\end{equation}
+so the readout can select the receptive field it needs rather than being
+restricted to the final layer.
+
+\subsubsection{Toxicophore Attention Readout}
+
+Mean or sum pooling collapses $H$ into one vector and destroys any record of
+which atoms contributed. We replace it with attention from $K$ learnable
+prototype queries $Q = [q_1; \ldots; q_K] \in \mathbb{R}^{K \times d}$, using
+$h$ attention heads. With keys and values projected from the atom embeddings,
+$k_v = W_K H_v$ and $v_v = W_V H_v$, the attention of prototype $k$ on atom
+$v$ in head $j$ is
+\begin{equation}
+\alpha^{(j)}_{v,k} = \frac{\exp\!\left( \langle k_v^{(j)}, q_k^{(j)} \rangle / \sqrt{d/h} \right)}{\sum_{v' \in \mathcal{V}} \exp\!\left( \langle k_{v'}^{(j)}, q_k^{(j)} \rangle / \sqrt{d/h} \right)},
+\label{eq:attn}
+\end{equation}
+where the normalisation runs over the atoms of the \emph{same} molecule only,
+which is implemented as a segment-wise softmax so that a mini-batch of graphs
+is processed in one operation. The prototype-conditioned graph embeddings are
+\begin{equation}
+P_k = W_O \left[ \big\| _{j=1}^{h} \sum_{v \in \mathcal{V}} \alpha^{(j)}_{v,k} v^{(j)}_v \right], \quad k = 1, \ldots, K,
+\label{eq:proto}
+\end{equation}
+followed by layer normalisation, giving $P \in \mathbb{R}^{K \times d}$. Two
+properties follow directly. First, pooling is permutation invariant and
+independent of molecule size, as required. Second, the attention map
+$\bar{\alpha}_{v,k} = \frac{1}{h}\sum_j \alpha^{(j)}_{v,k}$ is a distribution
+over the atoms of the molecule for each prototype, so it is immediately
+interpretable as an attribution and is obtained with no extra computation.
+Because each prototype competes over all atoms simultaneously, the maps are at
+fragment scale rather than at the scale of a single neighbourhood, which is
+the scale at which toxicophores are defined.
+
+\subsubsection{Cross-Task Gated Fusion}
+
+Each endpoint $t$ owns an embedding $w_t \in \mathbb{R}^{d_\tau}$, projected to
+a query $\tilde{w}_t = W_\tau w_t \in \mathbb{R}^d$. The endpoint attends over
+the prototype set,
+\begin{equation}
+\beta_{t,k} = \frac{\exp\!\left( \langle P_k, \tilde{w}_t \rangle / \sqrt{d} \right)}{\sum_{k'=1}^{K} \exp\!\left( \langle P_{k'}, \tilde{w}_t \rangle / \sqrt{d} \right)},
+\label{eq:beta}
+\end{equation}
+and simultaneously computes a multiplicative gate from the concatenation of
+its own embedding with each prototype,
+\begin{equation}
+g_{t,k} = \sigma\!\left( W_g \left[ w_t \,\|\, P_k \right] + b_g \right) \in (0,1)^d.
+\label{eq:gate}
+\end{equation}
+The endpoint-specific representation is
+\begin{equation}
+z_t = \mathrm{LN}\!\left( \sum_{k=1}^{K} \beta_{t,k} \, \big( g_{t,k} \odot P_k \big) \right),
+\label{eq:fusion}
+\end{equation}
+where $\odot$ is the Hadamard product. The attention weights $\beta$ decide
+\emph{which} prototypes an endpoint reads, while the gate $g$ decides
+\emph{which dimensions} of each prototype survive, so an endpoint can suppress
+a prototype that is irrelevant to it instead of being forced to consume a
+single shared pooled vector. This is the mechanism by which a sparse endpoint
+can borrow the encoder's representation without having its head dominated by
+the gradients of data-rich endpoints, and the learned $\beta$ matrix is itself
+interpretable as a map of which structural concepts each assay relies on.
+
+\subsubsection{Evidential Heads}
+
+For endpoint $t$, a shared two-layer network followed by an endpoint-specific
+linear map produces two logits, passed through a softplus to give non-negative
+evidence for the inactive and active class,
+\begin{equation}
+e_{t,c} = \mathrm{softplus}\!\left( \langle \phi(z_t), \theta_{t,c} \rangle + b_{t,c} \right), \quad c \in \{0, 1\}.
+\label{eq:evidence}
+\end{equation}
+Interpreting the evidence as the parameters of a Beta posterior over the
+endpoint's success probability via $\alpha_{t,c} = e_{t,c} + 1$ and
+$S_t = \alpha_{t,0} + \alpha_{t,1}$, the prediction and its epistemic
+uncertainty are
+\begin{equation}
+\hat{p}_t = \frac{\alpha_{t,1}}{S_t}, \qquad \hat{u}_t = \frac{2}{S_t}.
+\label{eq:pred}
+\end{equation}
+Equation~\eqref{eq:pred} is the operational heart of the model. When the
+network accumulates little evidence either way, $S_t \to 2$ and
+$\hat{u}_t \to 1$: the model reports maximal ignorance while still emitting
+$\hat{p}_t \approx 0.5$. When evidence is abundant, $S_t$ grows and
+$\hat{u}_t \to 0$. Crucially both quantities come from one forward pass, so
+uncertainty costs nothing at inference, in contrast to ensembles or Monte
+Carlo dropout which multiply cost by the number of members or
+samples~\cite{lakshminarayanan2017simple}.
+
+\subsection{Training Objective}
+\label{sec:objective}
+
+Let $\mathbf{y}_t = [1 - y_t, y_t]$ be the one-hot label. Following the
+evidential formulation~\cite{sensoy2018evidential}, specialised here to the
+binary multi-task case with missing labels, we minimise the Bayes risk of the
+Brier score under the Beta posterior,
+\begin{equation}
+\mathcal{L}^{\text{data}}_t = \sum_{c} \left( y_{t,c} - \frac{\alpha_{t,c}}{S_t} \right)^2 + \sum_{c} \frac{\alpha_{t,c}(S_t - \alpha_{t,c})}{S_t^2 (S_t + 1)},
+\label{eq:ldata}
+\end{equation}
+in which the first term penalises error and the second penalises variance, so
+the objective rewards evidence only when that evidence is correct. To stop the
+model from accumulating evidence for the \emph{wrong} class, we add a
+divergence penalty computed on the posterior with the correct-class evidence
+removed, $\tilde{\alpha}_t = \mathbf{y}_t + (1 - \mathbf{y}_t) \odot \alpha_t$:
+\begin{equation}
+\mathcal{L}^{\text{KL}}_t = \mathrm{KL}\!\left( \mathrm{Beta}(\tilde{\alpha}_t) \,\|\, \mathrm{Beta}(1,1) \right),
+\label{eq:lkl}
+\end{equation}
+which drives misleading evidence towards the uniform prior while leaving
+correct evidence untouched. Writing $\kappa = \min(1, \text{epoch}/E_a)$ for
+the annealing coefficient, $\pi_t$ for the positive weight of endpoint $t$ and
+$\lambda$ for the divergence weight, the total loss is
+\begin{equation}
+\mathcal{L} = \frac{\sum_{i=1}^{B} \sum_{t=1}^{T} m_{i,t} \, \omega_{i,t} \left( \mathcal{L}^{\text{data}}_{i,t} + \lambda \kappa \, \mathcal{L}^{\text{KL}}_{i,t} \right)}{\sum_{i=1}^{B} \sum_{t=1}^{T} m_{i,t}},
+\label{eq:loss}
+\end{equation}
+with $\omega_{i,t} = \pi_t$ if $y_{i,t} = 1$ and $1$ otherwise. Three details
+of \eqref{eq:loss} matter in practice. The mask $m_{i,t}$ ensures an
+unmeasured endpoint contributes neither gradient nor denominator, so the model
+never learns that ``untested'' means ``inactive''. The weight $\pi_t$, set to
+the ratio of negatives to positives among observed training labels for that
+endpoint and clipped to $[0.5, 20]$, prevents the majority class from
+dominating endpoints whose active rate is a few percent. The annealing
+coefficient $\kappa$ ramps the divergence term in over the first $E_a$ epochs,
+which allows the model to become confident early and penalises only misplaced
+confidence later; applying the penalty at full strength from the first epoch
+suppresses all evidence and stalls learning.
+
+Baselines and the non-evidential ablation are trained with the corresponding
+masked, class-weighted binary cross-entropy, which is \eqref{eq:loss} with
+$\mathcal{L}^{\text{data}}$ replaced by the logistic loss and $\lambda = 0$, so
+the comparison isolates the architecture and the evidential formulation rather
+than the data handling.
+
+The learning rate follows a cosine schedule with linear warmup, implemented as
+a stateless function of the global optimisation step rather than as a
+stateful scheduler object. This is a practical necessity for the compute
+environment: a run interrupted by a session time limit, or resumed with a
+revised epoch budget, recovers the correct learning rate from the step count
+alone.
+
+\subsection{Quantifying Attribution Against Structural Alerts}
+\label{sec:alertmetric}
+
+Attention maps are frequently displayed and rarely measured. To make the
+interpretability claim falsifiable, we score the maps against curated
+toxicophore patterns. A library of $20$ SMARTS patterns drawn from the
+mutagenicity toxicophore and screening-filter
+literature~\cite{kazius2005derivation, brenk2008lessons} is matched against
+each test molecule, giving for each matched alert $r$ the set
+$\mathcal{A}_r \subseteq \mathcal{V}$ of atoms it covers. For prototype $k$ we
+define the \emph{alert enrichment}
+\begin{equation}
+\mathrm{Enr}(k, r) = \frac{\left( \sum_{v \in \mathcal{A}_r} \bar{\alpha}_{v,k} \right) \big/ |\mathcal{A}_r|}{\left( \sum_{v \in \mathcal{V}} \bar{\alpha}_{v,k} \right) \big/ n},
+\label{eq:enrichment}
+\end{equation}
+the attention mass per alert atom divided by the attention mass per atom
+overall. Since $\bar{\alpha}_{\cdot,k}$ sums to one over the molecule, the
+denominator is $1/n$, and $\mathrm{Enr} = 1$ corresponds to attention spread
+uniformly, $\mathrm{Enr} > 1$ to a prototype that concentrates on the alert
+and $\mathrm{Enr} < 1$ to one that avoids it. Averaging over all test
+molecules in which alert $r$ occurs gives a single number per
+(prototype, alert) pair, and labelling each prototype by its highest-enrichment
+alert converts the $K$ learned queries into named chemical concepts. The
+metric requires no per-molecule human annotation, which is what makes it
+practical to report over an entire test partition.
+
+\subsection{Algorithm and Complexity}
+
+Algorithm~\ref{alg:toxguard} states one training step. Let $d_h$ be the hidden
+width. Message passing costs $O(L m d_h + L n d_h^2)$, dominated in molecular
+graphs by the dense layers since $m = O(n)$ for chemically valid structures.
+The readout costs $O(n K d)$ for the attention and the weighted sums, and
+cross-task fusion costs $O(T K d)$, which is independent of molecule size. The
+evidential heads cost $O(T d d_{\text{head}})$. Total per-molecule cost is
+therefore
+$O(L n d_h^2 + n K d + T K d)$, linear in the number of atoms, in the number
+of prototypes and in the number of endpoints. Memory follows the same pattern.
+The practical consequence is that the two novel modules add a cost that does
+not grow with molecule size in the dominant term, which Section~\ref{sec:results}
+confirms empirically.
+
+\input{sections/alg_training}

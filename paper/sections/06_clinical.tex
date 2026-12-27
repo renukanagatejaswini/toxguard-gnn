@@ -1,0 +1,171 @@
+\section{Clinical Implications}
+\label{sec:clinical}
+
+A model of this kind does not make clinical decisions. Its influence on
+patients is indirect, mediated by which compounds a project team chooses to
+synthesise, which it chooses to assay, and which it chooses to abandon. This
+section sets out how the model's outputs would enter those decisions, what
+each output does and does not justify, and which governance conditions would
+have to hold before such a model could contribute to a regulatory submission.
+
+\subsection{Position in the Discovery and Safety Cascade}
+
+The natural deployment point is after virtual or physical library enumeration
+and before in-vitro screening, where the number of candidate structures is
+large and the cost per assay is the binding constraint. In that position the
+model functions as a triage layer with three possible dispositions rather than
+two.
+
+\emph{Flag.} A compound receives a high predicted probability on a safety
+endpoint with low uncertainty. The actionable output is not the probability
+alone but the attribution map: the prototype attention identifies the atoms
+driving the prediction, and if those atoms coincide with a recognised alert
+such as a nitroaromatic or a Michael acceptor, the chemist has a specific
+hypothesis to test by modification. This is the difference between being told
+that a series is problematic and being told which part of it to change.
+
+\emph{Clear.} A low predicted probability with low uncertainty permits the
+compound to proceed, with the important caveat developed below that a clear
+prediction on the twelve Tox21 endpoints is silent about every mechanism those
+endpoints do not cover.
+
+\emph{Abstain.} A high uncertainty, irrespective of the probability, means the
+compound lies outside the chemistry on which the model accumulated evidence.
+The correct action is to route it to assay rather than to accept the
+prediction. This disposition is the practical reason the evidential
+formulation matters: a conventional classifier offers no way to express it,
+and a probability near $0.5$ from a sigmoid head is indistinguishable from a
+confident prediction of ambiguity. The coverage--risk analysis in
+Section~\ref{sec:results} is the evidence for how much reliability this
+disposition buys, and it should be read as the quantitative basis for choosing
+an abstention budget: if assay capacity permits $20\%$ of the library to be
+measured, the table states what the remaining $80\%$ is worth.
+
+\subsection{Prioritising Experiments Under a Fixed Budget}
+
+Screening budgets are fixed in advance, so the operational question is which
+compounds to measure, not whether to measure. Uncertainty converts the model
+from a classifier into an experiment-selection tool. Ranking by uncertainty
+directs assay capacity at the compounds about which the model is least
+informative, which is the allocation that most improves the model's future
+coverage; ranking by predicted probability directs capacity at the compounds
+most likely to be liabilities, which is the allocation that most quickly
+removes risk from the portfolio. These are different objectives and the
+appropriate blend depends on the stage of the programme. A model that reports
+only a probability cannot support the first at all. We note that evidential
+uncertainty has been used in exactly this way for guided molecular property
+prediction~\cite{soleimany2021evidential}, and the multi-task, mask-aware
+formulation here extends that capability to sparse safety panels.
+
+\subsection{Interpretability as a Prerequisite for Adoption, Not a Luxury}
+
+Medicinal chemists do not act on scores they cannot reconcile with chemical
+intuition, and safety assessors are required to give reasons. An intrinsic
+attribution map addresses both. Because the map is produced by the same
+forward pass as the prediction, it is available for every compound in a
+library at no additional cost, which is what distinguishes it from a post-hoc
+explainer whose per-molecule optimisation makes library-scale
+application impractical~\cite{ying2019gnnexplainer}. Because the prototypes
+can be scored against curated alert
+catalogues~\cite{kazius2005derivation, brenk2008lessons}, the model can be
+audited before deployment: a prototype set that concentrates on recognised
+toxicophores is evidence that the model has learned chemistry rather than
+dataset artefacts, and a prototype set with diffuse attention is a warning
+that it has not. We regard that audit as a legitimate acceptance test, and it
+is one a reviewer or regulator could demand without access to the training
+data.
+
+The limits of this argument must be stated with equal clarity. Enrichment
+measures coincidence between attention and a substructure, not causal
+dependence. A prototype may attend to an aromatic amine because aromatic
+amines co-occur with the true structural determinant in this corpus. An
+attribution map is therefore a hypothesis for a chemist to test, never an
+explanation to be relied upon, and it should not be presented to a
+non-specialist as the reason a compound is toxic.
+
+\subsection{What These Endpoints Do and Do Not Measure}
+
+The twelve Tox21 endpoints are in-vitro assays of nuclear-receptor and
+stress-response pathways~\cite{huang2016tox21challenge}, and ToxCast likewise
+reports in-vitro activity~\cite{richard2016toxcast}. Activity at these targets
+is mechanistically informative and is associated with downstream toxicity, but
+it is a surrogate. A compound that is inactive across all twelve may still be
+hepatotoxic by a mechanism not represented, may form a reactive metabolite
+rather than being reactive itself, and may be safe in isolation while
+interacting badly in combination. SIDER records adverse reactions observed
+post-marketing~\cite{kuhn2016sider}, which is clinically real but confounded
+by dose, indication, co-medication and reporting bias; the labels describe what
+was reported for a marketed drug, not what the structure causes. ClinTox
+records historical trial outcomes~\cite{gayvert2016data}, which embed the
+decisions of the sponsors who ran those trials.
+
+Consequently the appropriate clinical claim is narrow: the model prioritises
+compounds for mechanistic in-vitro follow-up and identifies substructures
+worth modifying. It does not estimate human risk, does not substitute for
+regulatory toxicology, and must not be used to justify omitting a required
+safety study. Safety liabilities continue to cause withdrawal of approved
+drugs after exposure in large populations~\cite{onakpoya2016postmarketing},
+which is precisely the regime no in-vitro panel and no model trained on one
+can anticipate.
+
+\subsection{Failure Modes That Matter Clinically}
+
+Three failure modes deserve explicit attention because their clinical costs
+are asymmetric.
+
+A \emph{false negative} on a safety endpoint allows a liability to advance,
+which is the expensive failure the entire enterprise exists to prevent. Since
+actives are the minority class, a model optimised for aggregate accuracy will
+be biased towards exactly this error, which is why the objective is positively
+weighted per endpoint and why PRC-AUC and recall at the operating threshold
+matter more than ROC-AUC in deployment.
+
+A \emph{false positive} discards a viable compound. The cost is an opportunity
+cost and is invisible, because nobody observes the medicine that was never
+developed. It is nonetheless real, and it argues against setting thresholds
+aggressively low on the assumption that caution is free.
+
+\emph{Confident error under distribution shift} is the most dangerous of the
+three, because it is the failure mode a user cannot detect. A model applied to
+a chemical series unlike its training data may be both wrong and confident,
+and modern networks are systematically overconfident by
+default~\cite{guo2017calibration}. The abstention mechanism is the designed
+mitigation, and the honest statement of its status is that it reduces this
+risk without eliminating it: the coverage--risk curve demonstrates ranking
+quality, not an absolute guarantee, and the uncertainty is a vacuity measure
+under a particular posterior rather than a calibrated probability of being
+wrong.
+
+\subsection{Conditions for Regulatory and Governance Use}
+
+Several conditions would have to be met before a model of this kind could
+support a regulatory submission, and none of them are satisfied by a benchmark
+result. The applicability domain must be characterised explicitly, with the
+abstention threshold fixed in advance rather than chosen after seeing results,
+and reported together with the fraction of a given library that falls outside
+it. Validation must be prospective on compounds measured after the model was
+frozen, not retrospective on a held-out split, since scaffold splitting is a
+proxy for distribution shift rather than a measurement of it. Performance must
+be reported per endpoint, because a macro average conceals a weak endpoint
+that may be the one relevant to a particular submission. Uncertainty
+estimation must be validated against the sampling-based alternatives that are
+better characterised in the literature~\cite{hirschfeld2020uncertainty,
+lakshminarayanan2017simple}, so that a reviewer can judge whether the
+single-pass estimate is adequate. The model, its weights and its featurisation
+must be versioned and auditable, and any retraining treated as a change
+requiring revalidation. Finally, the reasons presented alongside a prediction
+must be described accurately as attention-based attributions rather than as
+mechanistic explanations.
+
+\subsection{Equity and Data-Provenance Considerations}
+
+The training corpora reflect the chemistry that has historically been
+screened, which is weighted towards the therapeutic areas and chemical classes
+pursued by well-funded programmes. A model trained on them will be most
+reliable on chemistry resembling that history and least reliable on novel
+chemotypes and on compound classes relevant to neglected
+diseases~\cite{brenk2008lessons}. In such settings the abstention rate should
+be expected to rise, and a rising abstention rate should be read as the model
+working correctly rather than failing. Deploying the model without monitoring
+that rate would risk the systematic under-prioritisation of exactly the
+chemistry most in need of inexpensive early safety screening.

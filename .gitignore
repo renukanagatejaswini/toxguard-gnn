@@ -1,0 +1,6 @@
+﻿checkpoints/
+__pycache__/
+*.pyc
+*.pt
+venv/
+quick_run/

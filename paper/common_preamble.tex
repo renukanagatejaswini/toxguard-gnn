@@ -1,0 +1,59 @@
+% =====================================================================
+%  Shared preamble for both wrappers (IEEEtran and standalone).
+% =====================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, calc}
+\usepackage{url}
+
+% ---------------------------------------------------------------------
+%  Result placeholders.
+%
+%  \PH   a single number still to be filled in from results/*.json
+%  \PHs  a mean +/- standard deviation pair
+%
+%  They are deliberately conspicuous: nothing in this manuscript should be
+%  submitted while a placeholder remains. To find them all:
+%      grep -n "PH\b\|PHs" sections/*.tex
+% ---------------------------------------------------------------------
+\definecolor{phcolor}{rgb}{0.80, 0.25, 0.10}
+\newcommand{\PH}{\textcolor{phcolor}{\textbf{\,?\,}}}
+\newcommand{\PHs}{\textcolor{phcolor}{\textbf{?}\,$\pm$\,\textbf{?}}}
+
+% ---------------------------------------------------------------------
+%  Drafting notes. Every fillinbox states which claim the adjacent table
+%  does and does not license. DELETE ALL OF THEM BEFORE SUBMISSION:
+%      remove \usepackage additions is not needed; simply delete the
+%      \begin{fillinbox}...\end{fillinbox} blocks, or redefine the
+%      environment to swallow its body (see the commented line below).
+% ---------------------------------------------------------------------
+\definecolor{fillinrule}{rgb}{0.45, 0.45, 0.45}
+\newmdenv[
+  linecolor=fillinrule,
+  linewidth=0.5pt,
+  topline=true, bottomline=true, leftline=true, rightline=true,
+  backgroundcolor=black!3,
+  innertopmargin=4pt, innerbottommargin=4pt,
+  innerleftmargin=5pt, innerrightmargin=5pt,
+  skipabove=6pt, skipbelow=6pt,
+  font=\footnotesize\itshape
+]{fillinbox}
+
+% To hide every drafting note in one step, comment out the \newmdenv above
+% and uncomment the two lines below:
+% \usepackage{environ}
+% \NewEnviron{fillinbox}{}
+
+\newcommand{\degree}{\ensuremath{^\circ}}

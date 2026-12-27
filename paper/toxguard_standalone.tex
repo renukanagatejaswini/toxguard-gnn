@@ -1,0 +1,75 @@
+% =====================================================================
+%  ToxGuard-GNN - standalone build.
+%
+%  Identical content to toxguard_ieee.tex, but built on the stock article
+%  class with a two-column IEEE-like geometry, so it compiles anywhere
+%  without IEEEtran.cls. Use this to read and review the paper; use
+%  toxguard_ieee.tex for the actual submission, since only IEEEtran produces
+%  the exact metrics an IEEE venue expects.
+%
+%  Compile:
+%      pdflatex toxguard_standalone.tex
+%      pdflatex toxguard_standalone.tex
+%
+%  Page counts differ slightly between the two builds. Confirm the final page
+%  count on the IEEEtran build.
+% =====================================================================
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[letterpaper, top=0.75in, bottom=1.0in, left=0.625in,
+            right=0.625in, columnsep=0.25in]{geometry}
+\usepackage{times}
+
+\input{common_preamble}
+
+% ---------------------------------------------------------------------
+%  Shims for the IEEEtran-specific commands used in the section files, so
+%  that the very same sources build under the article class.
+% ---------------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\centering}{\Roman{section}.}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\itshape}{\Alph{subsection}.}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\arabic{subsubsection})}{0.6em}{}
+
+\newcommand{\IEEEoverridecommandlockouts}{}
+\newcommand{\IEEEauthorblockN}[1]{{\large #1}\\}
+\newcommand{\IEEEauthorblockA}[1]{{\normalsize #1}}
+\newcommand{\IEEEauthorrefmark}[1]{\textsuperscript{#1}}
+\newcommand{\IEEEPARstart}[2]{\noindent\textbf{\Large #1}#2}
+\newenvironment{IEEEkeywords}{\vspace{4pt}\noindent\small\textit{Index Terms}---}{\vspace{4pt}}
+
+% the abstract and title block span both columns, as in IEEEtran
+\makeatletter
+\renewcommand{\maketitle}{%
+  \twocolumn[%
+    \begin{@twocolumnfalse}
+      \vspace*{-0.2in}
+      \begin{center}
+        {\LARGE\bfseries \@title \par}
+        \vspace{14pt}
+        {\@author \par}
+      \end{center}
+      \vspace{10pt}
+    \end{@twocolumnfalse}
+  ]%
+}
+\makeatother
+
+\renewenvironment{abstract}{%
+  \noindent\textbf{\textit{Abstract}}---\itshape\small
+}{\par\vspace{4pt}}
+
+\begin{document}
+
+\input{sections/00_frontmatter}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experimental_setup}
+\input{sections/05_results}
+\input{sections/06_clinical}
+\input{sections/07_conclusion}
+\input{sections/08_references}
+
+\end{document}

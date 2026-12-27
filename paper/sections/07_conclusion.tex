@@ -1,0 +1,87 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented ToxGuard-GNN, a graph neural network for molecular toxicity
+and drug-safety prediction built around the observation that benchmark
+accuracy alone has not been the obstacle to adoption. The three obstacles that
+have mattered are the sparsity and imbalance of real toxicity panels, the
+inability of a point-estimate classifier to signal when it is operating
+outside its competence, and the absence of a prediction-level explanation a
+chemist can act on. The architecture addresses them with components that are
+individually simple and jointly complementary: an edge-featured graph
+isomorphism encoder that propagates bond context rather than atom descriptors
+alone; a Toxicophore Attention Readout in which $K$ learnable prototype
+queries pool the atom embeddings and, as a by-product of the same forward
+pass, emit a fragment-scale attribution map; a Cross-Task Gated Fusion module
+that lets each endpoint select among those prototypes through a learned gate,
+making parameter sharing selective rather than uniform; and per-endpoint
+evidential heads whose Beta posterior yields a calibrated probability and an
+epistemic uncertainty in a single pass, trained under a masked, class-weighted
+objective that treats an unmeasured label as unmeasured rather than as
+inactive.
+
+The evaluation protocol was designed to be falsifiable rather than flattering.
+Every baseline is retrained in the same pipeline instead of being quoted from
+the literature; the primary split is Bemis--Murcko scaffold-based, so the test
+partition contains molecular frameworks never seen in training; results are
+averaged over three seeds; differences are assessed by a paired bootstrap over
+molecules; calibration is measured rather than assumed; the uncertainty is
+judged by the operational coverage--risk criterion rather than by a
+correlation with error; the interpretability claim is reduced to a number
+through an alert-enrichment metric computed against curated toxicophore
+patterns; and four ablations attribute any gain to a specific component. The
+released implementation reproduces every table from a single command and
+checkpoints each epoch so that the full grid can be run on a free,
+time-limited GPU session.
+
+Three limitations bound the conclusions, and we restate them rather than
+leaving them to the reader. The endpoints are in-vitro surrogates and
+historical trial outcomes, so no result here supports a claim about human
+risk. The attribution is correlational, establishing that attention coincides
+with known alerts rather than that the model depends on them causally. And
+the uncertainty is a vacuity measure under a specific posterior, useful for
+ranking what to abstain on but not a calibrated probability of error.
+
+Four directions follow naturally. First, the encoder is compatible with
+self-supervised pre-training on large unlabelled
+corpora~\cite{rong2020self}, which is orthogonal to the contributions here and
+should compose with them. Second, the attribution should be validated
+causally: synthetically modifying a matched alert and measuring the change in
+prediction and uncertainty would convert enrichment from a correlational
+statistic into a counterfactual test. Third, the single-pass uncertainty should
+be benchmarked directly against deep ensembles and Monte Carlo dropout on
+these panels~\cite{lakshminarayanan2017simple, hirschfeld2020uncertainty} so
+that the accuracy-per-unit-compute trade-off is quantified rather than
+argued. Fourth, extending the fusion module to the several hundred endpoints
+of ToxCast~\cite{richard2016toxcast} would test whether selective sharing
+scales to the regime in which the number of tasks exceeds the number of
+prototypes by two orders of magnitude, and whether the prototype set must grow
+with it.
+
+\section*{Acknowledgement}
+
+The authors thank the Department of Artificial Intelligence and Data Science,
+Lakireddy Bali Reddy College of Engineering, for providing the computational
+facilities and the academic environment in which this work was carried out,
+and acknowledge the guidance and encouragement of the departmental faculty and
+the institutional management throughout the study. The authors are grateful to
+the anonymous reviewers for comments that improved the clarity and rigour of
+the manuscript.
+
+This work relies entirely on publicly available data, and the authors
+gratefully acknowledge the organisations that created and released it: the
+Tox21 programme, a collaboration of the National Institutes of Health, the
+United States Environmental Protection Agency and the Food and Drug
+Administration, for the nuclear-receptor and stress-response screening
+data~\cite{huang2016tox21challenge}; the United States Environmental
+Protection Agency for the ToxCast collection~\cite{richard2016toxcast}; the
+maintainers of the SIDER database for the adverse-reaction
+annotations~\cite{kuhn2016sider}; and the authors of the MoleculeNet benchmark
+for consolidating these resources into standard splits and
+metrics~\cite{wu2018moleculenet}. The authors also acknowledge the open-source
+communities behind RDKit, PyTorch and PyTorch Geometric, without which this
+work would not have been feasible on freely available compute.
+
+The authors declare no competing financial interests. No animal or human
+subjects were involved in this study, which used only previously published,
+publicly available datasets.
